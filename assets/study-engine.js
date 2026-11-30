@@ -89,7 +89,7 @@ window.StudyEngine = (function(){
       '</header>'+
       '<div class="card" id="controlsCard">'+
         '<div class="controls-head">'+
-          '<p class="section-label" style="margin:0;">'+(USE_TRACKS?'Practice, group &amp; mode':(CHOICES.length>1?'Section &amp; mode':'Mode'))+'</p>'+
+          '<p class="section-label" style="margin:0;">'+(USE_TRACKS?'Practice, group &amp; mode':(CHOICES.length>1?((cfg.groupLabel&&modes.length<2)?'Topic':'Section &amp; mode'):'Mode'))+'</p>'+
           '<div class="controls-head-actions">'+
             '<button class="link-btn" id="viewResultsBtn">View results</button>'+
             '<button class="link-btn" id="controlsToggle" style="display:none;">Change</button>'+
@@ -98,7 +98,7 @@ window.StudyEngine = (function(){
         '<div id="controlsBody">'+
           (USE_TRACKS ? '<p class="section-label controls-sub">Practice</p><div class="chip-row" id="trackRow"></div>' : '')+
           (USE_TRACKS ? '<p class="section-label controls-sub" id="groupHeading">Group</p><div class="chip-row" id="sectionRow"></div>'
-                      : ((CHOICES.length>1) ? '<p class="section-label controls-sub">Section</p><div class="chip-row" id="sectionRow"></div>' : ''))+
+                      : ((CHOICES.length>1) ? (cfg.groupLabel ? '<div class="group-row"><span class="group-label">'+esc(cfg.groupLabel)+'</span><div class="chip-row" id="sectionRow"></div></div>' : '<p class="section-label controls-sub">Section</p><div class="chip-row" id="sectionRow"></div>') : ''))+
           (USE_TRACKS ? '<p class="section-label controls-sub" id="modeHeading">Mode</p><div class="chip-row" id="modeRow"></div>'
                       : ((modes.length>1) ? '<p class="section-label controls-sub">Mode</p><div class="chip-row" id="modeRow"></div>' : ''))+
         '</div>'+
@@ -185,7 +185,7 @@ window.StudyEngine = (function(){
     function cards(){ return choice().cards; }
     function sectionLabel(id){
       if(USE_TRACKS){ var g=trackGroups().filter(function(x){ return x.id===id; })[0]; return g?g.name:id; }
-      var s=CHOICES.filter(function(x){ return x.id===id; })[0]; return s?s.name:id;
+      var s=CHOICES.filter(function(x){ return x.id===id; })[0]; return s?((cfg.groupLabel?cfg.groupLabel.replace(/:\s*$/,'')+': ':'')+s.name):id;
     }
     function trackLabel(id){ var t=TRACKS.filter(function(x){ return x.id===id; })[0]; return t?t.name:id; }
 

@@ -28,6 +28,9 @@ h1{ font-family:var(--font-display); font-weight:700; font-size:26px; margin:0 0
 .controls-head-actions{ display:flex; gap:14px; align-items:center; }
 .controls-sub{ margin:0 0 8px; opacity:0.85; }
 .chip-row{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+.group-row{ display:flex; align-items:flex-start; gap:12px; margin-bottom:12px; }
+.group-row .chip-row{ flex:1; min-width:0; margin-bottom:0; }
+.group-label{ font-family:var(--font-body); font-size:14px; font-weight:600; color:var(--ink); white-space:nowrap; padding:9px 0; line-height:18px; }
 .chip{ font-family:var(--font-body); font-size:13.5px; padding:8px 14px; border-radius:999px; border:1px solid var(--rule); background:var(--panel-2); color:var(--ink); cursor:pointer; transition:background .15s,border-color .15s; }
 .chip:hover{ border-color:var(--gold-dim); }
 .chip.active{ background:var(--accent); border-color:var(--accent); color:#241b03; font-weight:600; }
