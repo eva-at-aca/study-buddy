@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ch2: Reasoning and Proofs — Study Tool</title>
+<link rel="stylesheet" href="../../assets/study.css">
+<style>
+  /* Extra styles for this worksheet-style tool (on top of the shared study.css) */
+  body{ --accent:#7a6ad8; }
+  .toolbar{ display:flex; gap:10px; flex-wrap:wrap; margin:18px 0 22px; }
+  .problem{ counter-increment:none; }
+  .problem-num{ display:inline-block; font-family:var(--font-mono); font-size:12px; color:var(--accent); border:1px solid var(--rule); border-radius:999px; padding:2px 10px; margin-bottom:10px; }
+  .problem-prompt{ font-size:15.5px; line-height:1.55; margin:0 0 12px; }
+  .problem-prompt b{ color:var(--ink); }
+  .fill-row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:4px 0 10px; font-size:15px; }
+  .fill-input{ font-family:var(--font-body); font-size:15px; padding:8px 10px; border-radius:8px; border:1px solid var(--rule); background:var(--panel-2); color:var(--ink); width:110px; }
+  .fill-input.wide{ width:220px; }
+  .fill-input:focus{ outline:none; border-color:var(--accent); }
+  .diagram-wrap{ display:flex; justify-content:center; margin:6px 0 14px; }
+  .diagram-wrap svg{ max-width:100%; height:auto; }
+  .reveal-btn{ margin-top:2px; }
+  .model-answer{ display:none; }
+  .model-answer.show{ display:block; }
+  .model-answer ol{ margin:6px 0 0; padding-left:20px; }
+  .model-answer li{ margin-bottom:4px; }
+  .proof-table{ width:100%; border-collapse:collapse; font-size:14px; margin-top:6px; }
+  /* Notation color-coding in revealed answers: blue = measure/equality (m∠, =),
+     green = object/congruence (∠, ≅). Chosen for contrast against the model-answer
+     box's dark green background (#20402f), not just "any blue/green". */
+  .notation-blue{ color:#7cc4ff; font-weight:600; }
+  .notation-green{ color:#5ee6a0; font-weight:600; }
+  .proof-table th, .proof-table td{ border:1px solid var(--rule); padding:6px 8px; text-align:left; vertical-align:top; }
+  .proof-table th{ background:var(--panel-2); font-family:var(--font-mono); font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-dim); }
+  .blank-proof-table{ width:100%; border-collapse:collapse; font-size:14px; margin:6px 0 4px; }
+  .add-row-btn{ margin:2px 0 14px; font-size:13px; }
+  .blank-proof-table th, .blank-proof-table td{ border:1px solid var(--rule); padding:5px 6px; vertical-align:middle; }
+  .blank-proof-table th{ background:var(--panel-2); font-family:var(--font-mono); font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-dim); text-align:left; }
+  .blank-proof-table td.rownum{ width:22px; text-align:center; color:var(--ink-dim); font-size:12.5px; border-right:none; padding-right:2px; }
+  .blank-proof-table td.statement{ border-left:none; }
+  .blank-proof-table input{ width:100%; font-family:var(--font-body); font-size:14px; padding:6px 8px; border-radius:6px; border:1px solid var(--rule); background:var(--panel-2); color:var(--ink); }
+  .blank-proof-table input:focus{ outline:none; border-color:var(--accent); }
+  .blank-proof-table td.statement-fixed{ border-left:none; color:var(--ink); font-size:14px; }
+  .test-meta{ font-size:13px; color:var(--ink-dim); margin:0 0 4px; }
+  @media print{
+    .toolbar, .back-link, .reveal-btn{ display:none !important; }
+    .model-answer{ display:block !important; }
+    body{ background:#fff; color:#000; }
+    .card{ border-color:#999; background:#fff; page-break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <a class="back-link" href="../../index.html">&lsaquo; Study Buddy</a>
+  <div class="masthead">
+    <p class="eyebrow">Geometry &middot; Ch2</p>
+    <h1>Ch2: Reasoning and Proofs</h1>
+    <p class="sub">A brand-new practice test every time you open this &mdash; same style, length, and difficulty as the teacher's Ch. 2 Review.</p>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn btn-primary" id="newTestBtn">&#8635; New practice test</button>
+    <button class="btn" id="toggleAllBtn">Show all answers</button>
+    <button class="btn btn-ghost" id="printBtn">Print</button>
+  </div>
+  <p class="test-meta" id="testMeta"></p>
+
+  <div id="test"></div>
+
+  <div class="toolbar">
+    <button class="btn btn-primary" id="newTestBtn2">&#8635; New practice test</button>
+  </div>
+</main>
+
+<script>
+/* =============================================================================
+   Ch2 Practice Test Generator — Reasoning and Proofs
+   Every open (and every "New practice test" click) builds a fresh, randomized
+   set of problems that mirror the shape of the teacher's Ch. 2 Review sheet:
+   conditional statements, converse/inverse/contrapositive + truth values,
+   two-column proofs, biconditionals, inductive reasoning, algebraic
+   properties of equality, and angle relationships (bisectors, vertical
+   angles, solving for x/y).
+
+   This tool doesn't use the shared card-based StudyEngine (assets/study-engine.js)
+   because the content here isn't flashcard-shaped — it's a generated worksheet
+   with diagrams, proofs, and free-response items. Each problem instead gets a
+   "Show answer" reveal (a model solution), same self-check spirit as the
+   worksheet + answer key.
+   ============================================================================= */
+
+function randInt(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
+function pick(arr){ return arr[randInt(0, arr.length - 1)]; }
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = randInt(0, i);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ---------------------------------------------------------------------------
+   1. Conditional statement rewrite (if-then form)
+   --------------------------------------------------------------------------- */
+const CONDITIONAL_FACTS = [
+  { fact: "Congruent angles have equal angle measures.", ifThen: "If two angles are congruent, then they have equal angle measures." },
+  { fact: "Congruent segments have equal lengths.", ifThen: "If two segments are congruent, then they have equal lengths." },
+  { fact: "Perpendicular lines intersect to form right angles.", ifThen: "If two lines are perpendicular, then they intersect to form right angles." },
+  { fact: "Vertical angles are congruent.", ifThen: "If two angles are vertical angles, then they are congruent." },
+  { fact: "A right angle measures 90°.", ifThen: "If an angle is a right angle, then it measures 90°." },
+  { fact: "An isosceles triangle has two congruent sides.", ifThen: "If a triangle is isosceles, then it has two congruent sides." },
+  { fact: "Supplementary angles have measures that sum to 180°.", ifThen: "If two angles are supplementary, then their measures sum to 180°." },
+  { fact: "A square has four congruent sides.", ifThen: "If a quadrilateral is a square, then it has four congruent sides." },
+  { fact: "Complementary angles have measures that sum to 90°.", ifThen: "If two angles are complementary, then their measures sum to 90°." },
+  { fact: "An equilateral triangle has three congruent angles.", ifThen: "If a triangle is equilateral, then it has three congruent angles." }
+];
+
+function genProblemConditionalRewrite(n){
+  const item = pick(CONDITIONAL_FACTS);
+  return {
+    number: n,
+    prompt: `Rewrite the statement in if-then form:<br><b>${esc(item.fact)}</b>`,
+    inputsHtml: `<textarea class="write-area" rows="2" placeholder="If ..., then ..."></textarea>`,
+    modelHtml: `<p>${esc(item.ifThen)}</p>`
+  };
+}
+
+/* ---------------------------------------------------------------------------
+   2. Conditional / converse / inverse / contrapositive + truth values +
+      logical equivalence
+   --------------------------------------------------------------------------- */
+const PQ_PAIRS = [
+  { p: "it is a poodle", notP: "it is not a poodle", q: "it is a dog", notQ: "it is not a dog" },
+  { p: "a shape is a square", notP: "a shape is not a square", q: "it is a rectangle", notQ: "it is not a rectangle" },
+  { p: "an animal is a cat", notP: "an animal is not a cat", q: "it is a mammal", notQ: "it is not a mammal" },
+  { p: "a number is divisible by 4", notP: "a number is not divisible by 4", q: "it is divisible by 2", notQ: "it is not divisible by 2" },
+  { p: "a triangle is equilateral", notP: "a triangle is not equilateral", q: "it is isosceles", notQ: "it is not isosceles" },
+  { p: "a bird is a robin", notP: "a bird is not a robin", q: "it is a bird", notQ: "it is not a bird" },
+  { p: "a shape is a cube", notP: "a shape is not a cube", q: "it is a rectangular prism", notQ: "it is not a rectangular prism" }
+];
+
+function genProblemConditionalFamily(n){
+  const pr = pick(PQ_PAIRS);
+  const cond = `If ${pr.p}, then ${pr.q}.`;
+  const conv = `If ${pr.q}, then ${pr.p}.`;
+  const inv  = `If ${pr.notP}, then ${pr.notQ}.`;
+  const contra = `If ${pr.notQ}, then ${pr.notP}.`;
+  return {
+    number: n,
+    prompt: `Let <i>p</i> be &ldquo;${esc(pr.p)}&rdquo; and let <i>q</i> be &ldquo;${esc(pr.q)}.&rdquo; Write each statement in words, then decide whether it is true or false. Circle the two statements that are logically equivalent.`,
+    inputsHtml: `
+      <div class="fill-row" style="display:block;">
+        <div style="margin-bottom:8px;"><b>a. conditional (p&rarr;q):</b> <textarea class="write-area" rows="1"></textarea></div>
+        <div style="margin-bottom:8px;"><b>b. converse (q&rarr;p):</b> <textarea class="write-area" rows="1"></textarea></div>
+        <div style="margin-bottom:8px;"><b>c. inverse (~p&rarr;~q):</b> <textarea class="write-area" rows="1"></textarea></div>
+        <div style="margin-bottom:8px;"><b>d. contrapositive (~q&rarr;~p):</b> <textarea class="write-area" rows="1"></textarea></div>
+      </div>`,
+    modelHtml: `
+      <ol type="a">
+        <li>${esc(cond)} <b>(True)</b></li>
+        <li>${esc(conv)} <b>(False)</b></li>
+        <li>${esc(inv)} <b>(False)</b></li>
+        <li>${esc(contra)} <b>(True)</b></li>
+      </ol>
+      <p><b>a</b> and <b>d</b> (the conditional and the contrapositive) are logically equivalent &mdash; a conditional and its contrapositive always share the same truth value.</p>`
+  };
+}
+
+/* ---------------------------------------------------------------------------
+   Shared helpers: a blank fill-in Statements/Reasons table. She starts from a
+   clean sheet — the prompt only ever states Given/Prove, never a partial
+   answer — and can check her completed proof against the model answer via
+   the Show answer button (added by render(), same as every other problem).
+   Every table gets a unique id (for the "add row" button to target) and an
+   accent-row of symbol buttons (&ang; / &cong;) matching the Spanish tool's
+   existing accent-key pattern, so she never has to hunt for these symbols.
+   --------------------------------------------------------------------------- */
+let PROOF_TABLE_COUNTER = 0;
+
+function proofSymbolRow(){
+  return `<div class="accent-row">
+    <button type="button" class="accent-key" data-symbol="&ang;" title="Insert angle symbol">&ang;</button>
+    <button type="button" class="accent-key" data-symbol="&cong;" title="Insert congruent symbol">&cong;</button>
+  </div>`;
+}
+
+function proofRowHtml(i){
+  return `<tr>
+    <td class="rownum">${i}.</td>
+    <td class="statement"><input type="text" aria-label="Statement ${i}"></td>
+    <td class="rownum">${i}.</td>
+    <td class="statement"><input type="text" aria-label="Reason ${i}"></td>
+  </tr>`;
+}
+
+function blankProofTable(rows){
+  const tableId = 'proof-table-' + (++PROOF_TABLE_COUNTER);
+  let rowsHtml = '';
+  for (let i = 1; i <= rows; i++){
+    rowsHtml += proofRowHtml(i);
+  }
+  return `${proofSymbolRow()}
+  <table class="blank-proof-table" id="${tableId}">
+    <tr><th colspan="2">Statements</th><th colspan="2">Reasons</th></tr>
+    ${rowsHtml}
+  </table>
+  <button type="button" class="btn btn-ghost add-row-btn" data-table="${tableId}">+ Add row</button>`;
+}
+
+/* ---------------------------------------------------------------------------
+   Shared helper: a "reasons-only" proof table — the statements are already
+   filled in (read-only), and she only has to supply the reason for each
+   step. This mirrors the "enter the reasons in the correct positions" style
+   worksheet, a different (and slightly easier) skill than writing the whole
+   proof from scratch: recognizing *why* each step follows, given the *what*.
+   --------------------------------------------------------------------------- */
+function reasonsOnlyProofTable(statements){
+  const tableId = 'proof-table-' + (++PROOF_TABLE_COUNTER);
+  let rowsHtml = '';
+  statements.forEach((s, i) => {
+    rowsHtml += `<tr>
+      <td class="rownum">${i+1}.</td>
+      <td class="statement-fixed">${s}</td>
+      <td class="rownum">${i+1}.</td>
+      <td class="statement"><input type="text" aria-label="Reason ${i+1}"></td>
+    </tr>`;
+  });
+  return `${proofSymbolRow()}
+  <table class="blank-proof-table" id="${tableId}">
+    <tr><th colspan="2">Statements</th><th colspan="2">Reasons</th></tr>
+    ${rowsHtml}
+  </table>
+  <button type="button" class="btn btn-ghost add-row-btn" data-table="${tableId}">+ Add row</button>`;
+}
+
+/* ---------------------------------------------------------------------------
+   3. Two-column proof — angle addition + substitution
+   --------------------------------------------------------------------------- */
+function genProblemAngleAdditionProof(n){
+  const total = pick([90, 120, 135, 150, 180]);
+  return {
+    number: n,
+    prompt: `Decide whether the statement about the diagram is true: <b>m&ang;PSR = ${total}&deg;</b> means <b>m&ang;1 + m&ang;2 = ${total}&deg;</b>. Explain using deductive reasoning (write a two-column proof).`,
+    inputsHtml: diagramTwoRayAngle(total) + blankProofTable(3),
+    modelHtml: `
+      <table class="proof-table">
+        <tr><th>Statements</th><th>Reasons</th></tr>
+        <tr><td>1. m&ang;PSR = ${total}&deg;</td><td>1. Given</td></tr>
+        <tr><td>2. m&ang;1 + m&ang;2 = m&ang;PSR</td><td>2. Angle Addition Postulate</td></tr>
+        <tr><td>3. m&ang;1 + m&ang;2 = ${total}&deg;</td><td>3. Substitution</td></tr>
+      </table>`
+  };
+}
+
+function diagramTwoRayAngle(total){
+  // Standard math convention: angle measured counter-clockwise from the
+  // positive x-axis; screen y is flipped since SVG y grows downward.
+  // Vertex sits low-center; the baseline ray (R) points right-ish and the
+  // fan sweeps counter-clockwise (upward) by `total` degrees, always
+  // staying within the visible box regardless of how big `total` is.
+  const ox = 130, oy = 125, r = 100;
+  const baseDeg = 15; // R's screen angle
+  const midDeg = randInt(30, total - 30);
+  function pt(sweepDeg, radius){
+    const rad = (baseDeg + sweepDeg) * Math.PI / 180;
+    return [ox + radius * Math.cos(rad), oy - radius * Math.sin(rad)];
+  }
+  const [rx, ry] = pt(0, 100);
+  const [qx, qy] = pt(midDeg, 95);
+  const [px, py] = pt(total, 100);
+  const [l1x, l1y] = pt(midDeg/2, 40);
+  const [l2x, l2y] = pt(midDeg + (total-midDeg)/2, 40);
+  return `<div class="diagram-wrap"><svg viewBox="0 0 260 150" width="260" height="150">
+    <line x1="${ox}" y1="${oy}" x2="${rx}" y2="${ry}" stroke="currentColor" stroke-width="2"/>
+    <line x1="${ox}" y1="${oy}" x2="${qx}" y2="${qy}" stroke="currentColor" stroke-width="2"/>
+    <line x1="${ox}" y1="${oy}" x2="${px}" y2="${py}" stroke="currentColor" stroke-width="2"/>
+    <circle cx="${ox}" cy="${oy}" r="2.5" fill="currentColor"/>
+    <text x="${rx+4}" y="${ry+4}" font-size="12" fill="currentColor">R</text>
+    <text x="${qx+2}" y="${qy-8}" font-size="12" fill="currentColor">Q</text>
+    <text x="${px-4}" y="${py-8}" font-size="12" fill="currentColor">P</text>
+    <text x="${ox-4}" y="${oy+16}" font-size="12" fill="currentColor">S</text>
+    <text x="${l1x-4}" y="${l1y}" font-size="11" fill="currentColor">1</text>
+    <text x="${l2x-4}" y="${l2y}" font-size="11" fill="currentColor">2</text>
+  </svg></div>`;
+}
+
+/* ---------------------------------------------------------------------------
+   4. Biconditional statement from a definition
+   --------------------------------------------------------------------------- */
+const DEFINITIONS = [
+  { term: "an obtuse angle", def: "an angle with a measure greater than 90° and less than 180°", bicond: "An angle is obtuse if and only if its measure is greater than 90° and less than 180°." },
+  { term: "an acute angle", def: "an angle with a measure greater than 0° and less than 90°", bicond: "An angle is acute if and only if its measure is greater than 0° and less than 90°." },
+  { term: "a right angle", def: "an angle that measures exactly 90°", bicond: "An angle is a right angle if and only if it measures exactly 90°." },
+  { term: "complementary angles", def: "two angles whose measures sum to 90°", bicond: "Two angles are complementary if and only if their measures sum to 90°." },
+  { term: "supplementary angles", def: "two angles whose measures sum to 180°", bicond: "Two angles are supplementary if and only if their measures sum to 180°." },
+  { term: "perpendicular lines", def: "two lines that intersect to form a right angle", bicond: "Two lines are perpendicular if and only if they intersect to form a right angle." },
+  { term: "congruent segments", def: "two segments that have the same length", bicond: "Two segments are congruent if and only if they have the same length." }
+];
+
+function genProblemBiconditional(n){
+  const item = pick(DEFINITIONS);
+  return {
+    number: n,
+    prompt: `Rewrite the definition below as a biconditional statement:<br><b>${esc(item.term[0].toUpperCase() + item.term.slice(1))} ${item.term.startsWith('an') || item.term.startsWith('a ') ? 'is' : 'are'} ${esc(item.def)}.</b>`,
+    inputsHtml: `<textarea class="write-area" rows="2" placeholder="... if and only if ..."></textarea>`,
+    modelHtml: `<p>${esc(item.bicond)}</p>`
+  };
+}
+
+/* ---------------------------------------------------------------------------
+   5. Inductive reasoning — number pattern
+   --------------------------------------------------------------------------- */
+function genProblemNumberPattern(n){
+  const style = pick(['double-plus', 'arith']);
+  let shown, next, rule;
+  if (style === 'double-plus'){
+    const a0 = randInt(1, 4), mult = pick([2, 3]), add = pick([0, 1, 2]);
+    const terms = [a0];
+    for (let i = 0; i < 6; i++) terms.push(terms[terms.length - 1] * mult + add);
+    shown = terms.slice(0, 5); next = terms.slice(5, 7);
+    rule = `Each number is ${mult}&times; the previous number${add ? ' plus ' + add : ''}.`;
+  } else {
+    const a0 = randInt(1, 10), d = randInt(2, 9);
+    const terms = [];
+    for (let i = 0; i < 7; i++) terms.push(a0 + d * i);
+    shown = terms.slice(0, 5); next = terms.slice(5, 7);
+    rule = `Add ${d} each time.`;
+  }
+  return {
+    number: n,
+    prompt: `Write the next two numbers using inductive reasoning. <i>(Reasoning patterns can vary — explain yours if it differs.)</i><br><b>${shown.join(', ')}, ___, ___</b>`,
+    inputsHtml: `<div class="fill-row"><input class="fill-input" placeholder="1st"><input class="fill-input" placeholder="2nd"></div>`,
+    modelHtml: `<p><b>${next[0]}, ${next[1]}</b> &mdash; ${rule}</p>`
+  };
+}
+
+/* ---------------------------------------------------------------------------
+   6. Inductive reasoning — letter pattern
+   --------------------------------------------------------------------------- */
+function genProblemLetterPattern(n){
+  const offset = randInt(0, 3);
+  const seq = [];
+  let f = offset, b = 25 - offset;
+  for (let i = 0; i < 4; i++){
+    seq.push(String.fromCharCode(65 + f));
+    seq.push(String.fromCharCode(65 + b));
+    f += 1; b -= 1;
+  }
+  const shown = seq.slice(0, 5), next = seq.slice(5, 7);
+  return {
+    number: n,
+    prompt: `Write the next two letters using inductive reasoning.<br><b>${shown.join(', ')}, ___, ___</b>`,
+    inputsHtml: `<div class="fill-row"><input class="fill-input" placeholder="1st"><input class="fill-input" placeholder="2nd"></div>`,
+    modelHtml: `<p><b>${next[0]}, ${next[1]}</b> &mdash; alternating letters counting in from the start and end of the alphabet.</p>`
+  };
+}
+
+/* ---------------------------------------------------------------------------
+   7-9. Properties of equality — copy and complete
+   --------------------------------------------------------------------------- */
+function genProperty(kind){
+  if (kind === 'addition'){
+    const a = randInt(20, 80);
+    return { name: 'Addition Property of Equality', prompt: `If m&ang;J = ${a}&deg;, then m&ang;J + m&ang;K = ___.`, answer: `${a} + m&ang;K` };
+  }
+  if (kind === 'reflexive'){
+    const n = pick(['GH','PQ','ST','MN','AB','CD']);
+    return { name: 'Reflexive Property of Equality', prompt: `${n} = ___.`, answer: n };
+  }
+  if (kind === 'distributive'){
+    const a = randInt(2,9), b = randInt(2,12);
+    return { name: 'Distributive Property', prompt: `If ${a}(x + ${b}) = 30, then ___ + ___ = 30.`, answer: `${a}x + ${a*b}` };
+  }
+  if (kind === 'symmetric'){
+    const pairs = [['AB','CD'], ['PQ','RS'], ['XY','ZW']];
+    const [l, r] = pick(pairs);
+    return { name: 'Symmetric Property of Equality', prompt: `If ${l} = ${r}, then ${r} = ___.`, answer: l };
+  }
+  if (kind === 'transitive'){
+    const trip = pick([['AB','CD','EF'], ['PQ','RS','TU'], ['GH','JK','LM']]);
+    return { name: 'Transitive Property of Equality', prompt: `If ${trip[0]} = ${trip[1]} and ${trip[1]} = ${trip[2]}, then ${trip[0]} = ___.`, answer: trip[2] };
+  }
+  if (kind === 'substitution'){
+    const a = randInt(2,9);
+    return { name: 'Substitution Property of Equality', prompt: `If x = ${a} and y = 2x + 1, then y = ___.`, answer: `${2*a+1}` };
+  }
+}
+
+function genProblemProperty(n, kind){
+  const p = genProperty(kind);
+  return {
+    number: n,
+    prompt: `Use the property to copy and complete the statement.<br><b>${p.name}:</b> ${p.prompt}`,
+    inputsHtml: proofSymbolRow() + `<div class="fill-row"><input class="fill-input wide"></div>`,
+    modelHtml: `<p><b>${p.answer}</b></p>`
+  };
+}
+
+/* ---------------------------------------------------------------------------
+   10. Angle bisector
+   --------------------------------------------------------------------------- */
+function genProblemBisector(n){
+  const total = randInt(6, 18) * 10; // multiple of 10, keeps the half clean-ish
+  const half = total / 2;
+  return {
+    number: n,
+    prompt: `In the diagram, ray <b>CE</b> bisects &ang;DCF. If m&ang;DCF = ${total}&deg;, find m&ang;DCE and m&ang;ECF. Explain your reasoning.`,
+    inputsHtml: diagramBisector(total) + proofSymbolRow() + `<div class="fill-row"><input class="fill-input" placeholder="m∠DCE"><input class="fill-input" placeholder="m∠ECF"></div><textarea class="write-area" rows="2" placeholder="Explain your reasoning..."></textarea>`,
+    modelHtml: `<p>m&ang;DCE = m&ang;ECF = <b>${half}&deg;</b> &mdash; a bisector splits an angle into two congruent halves, so each half is ${total}&deg; &divide; 2 = ${half}&deg;.</p>`
+  };
+}
+
+function diagramBisector(total){
+  const ox = 130, oy = 125, r = 100;
+  const baseDeg = 15; // D's screen angle; fan sweeps counter-clockwise by `total`
+  function pt(sweepDeg, radius){
+    const rad = (baseDeg + sweepDeg) * Math.PI / 180;
+    return [ox + radius * Math.cos(rad), oy - radius * Math.sin(rad)];
+  }
+  const [dx, dy] = pt(0, 100);
+  const [ex, ey] = pt(total/2, 95);
+  const [fx, fy] = pt(total, 100);
+  return `<div class="diagram-wrap"><svg viewBox="0 0 260 150" width="260" height="150">
+    <line x1="${ox}" y1="${oy}" x2="${dx}" y2="${dy}" stroke="currentColor" stroke-width="2"/>
+    <line x1="${ox}" y1="${oy}" x2="${ex}" y2="${ey}" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>
+    <line x1="${ox}" y1="${oy}" x2="${fx}" y2="${fy}" stroke="currentColor" stroke-width="2"/>
+    <circle cx="${ox}" cy="${oy}" r="2.5" fill="currentColor"/>
+    <text x="${dx+2}" y="${dy-4}" font-size="12" fill="currentColor">D</text>
+    <text x="${ex+2}" y="${ey-8}" font-size="12" fill="currentColor">E</text>
+    <text x="${fx+2}" y="${fy-4}" font-size="12" fill="currentColor">F</text>
+    <text x="${ox-4}" y="${oy+16}" font-size="12" fill="currentColor">C</text>
+  </svg></div>`;
+}
+
+/* ---------------------------------------------------------------------------
+   11. Intersecting lines — congruent angles + measures
+   --------------------------------------------------------------------------- */
+function genProblemVerticalAngles(n){
+  const a1 = randInt(2, 17) * 5; // multiple of 5, under 180
+  const a2 = 180 - a1;
+  return {
+    number: n,
+    prompt: `Two lines intersect at point <b>X</b>, forming &ang;1, &ang;2, &ang;3, and &ang;4 in order around the point. If m&ang;1 = ${a1}&deg;, name all pairs of congruent angles and find the measures of &ang;2, &ang;3, and &ang;4.`,
+    inputsHtml: diagramXIntersection(a1) + proofSymbolRow() + `<div class="fill-row"><input class="fill-input" placeholder="m∠2"><input class="fill-input" placeholder="m∠3"><input class="fill-input" placeholder="m∠4"></div><textarea class="write-area" rows="2" placeholder="Congruent pairs: ..."></textarea>`,
+    modelHtml: `<p>&ang;1 &cong; &ang;3 and &ang;2 &cong; &ang;4 (vertical angles). m&ang;2 = m&ang;4 = <b>${a2}&deg;</b> (linear pair with &ang;1, so they sum to 180&deg;). m&ang;3 = <b>${a1}&deg;</b> (vertical angle with &ang;1).</p>`
+  };
+}
+
+function diagramXIntersection(a1){
+  const cx = 130, cy = 90, r = 75;
+  const angles = [ (90 - a1/2), (90 - a1/2 - 180) ]; // one line's two directions
+  // Build two lines: line A at angle (a1/2 above horizontal on both sides), line B perpendicular-ish crossing
+  const halfDeg = a1 / 2;
+  function pt(deg, radius){
+    const rad = deg * Math.PI / 180;
+    return [cx + radius * Math.cos(rad), cy - radius * Math.sin(rad)];
+  }
+  const [x1,y1] = pt(halfDeg, r);
+  const [x2,y2] = pt(halfDeg + 180, r);
+  const [x3,y3] = pt(halfDeg + a1, r);
+  const [x4,y4] = pt(halfDeg + a1 + 180, r);
+  // label positions (mid-angle, smaller radius)
+  const lab1 = pt(halfDeg + a1/2, 40);
+  const lab2 = pt(halfDeg + a1 + (180-a1)/2, 40);
+  const lab3 = pt(halfDeg + 180 + a1/2, 40);
+  const lab4 = pt(halfDeg + a1 + 180 + (180-a1)/2, 40);
+  return `<div class="diagram-wrap"><svg viewBox="0 0 260 180" width="260" height="180">
+    <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="2"/>
+    <line x1="${x3}" y1="${y3}" x2="${x4}" y2="${y4}" stroke="currentColor" stroke-width="2"/>
+    <circle cx="${cx}" cy="${cy}" r="2.5" fill="currentColor"/>
+    <text x="${lab1[0]-4}" y="${lab1[1]}" font-size="12" fill="currentColor">1</text>
+    <text x="${lab2[0]-4}" y="${lab2[1]}" font-size="12" fill="currentColor">2</text>
+    <text x="${lab3[0]-4}" y="${lab3[1]}" font-size="12" fill="currentColor">3</text>
+    <text x="${lab4[0]-4}" y="${lab4[1]}" font-size="12" fill="currentColor">4</text>
+    <text x="${cx+8}" y="${cy+16}" font-size="11" fill="currentColor">X</text>
+  </svg></div>`;
+}
+
+/* ---------------------------------------------------------------------------
+   12-13. Solve for x and y (vertical-angle equations), reverse-engineered
+   so the numbers always work out clean.
+   --------------------------------------------------------------------------- */
+function genLinearVsLinear(varName){
+  const target = randInt(3, 20);
+  let a = randInt(2, 9), c = randInt(2, 9);
+  while (c === a) c = randInt(2, 9);
+  let d = (a - c) * target;
+  let tries = 0;
+  while (d === 0 && tries < 10){ c = randInt(2, 9); if (c !== a) d = (a - c) * target; tries++; }
+  const dStr = d > 0 ? ` + ${d}` : d < 0 ? ` - ${Math.abs(d)}` : '';
+  return { left: `${a}${varName}`, right: `${c}${varName}${dStr}`, target,
+           steps: [`${a}${varName} = ${c}${varName}${dStr}`, `${a-c}${varName} = ${d}`, `${varName} = ${target}`] };
+}
+function genDistributiveVsLinear(varName){
+  const target = randInt(2, 15);
+  const k = randInt(2, 6), p = randInt(1, 9);
+  let m = randInt(2, 9);
+  while (m === k) m = randInt(2, 9);
+  const n = k * (target + p) - m * target;
+  const nStr = n > 0 ? ` + ${n}` : n < 0 ? ` - ${Math.abs(n)}` : '';
+  return { left: `${k}(${varName} + ${p})`, right: `${m}${varName}${nStr}`, target,
+           steps: [`${k}${varName} + ${k*p} = ${m}${varName}${nStr}`, `${k-m}${varName} = ${n - k*p}`, `${varName} = ${target}`] };
+}
+
+function genProblemSolveXY(n, style){
+  const xEq = style === 'distributive' ? genDistributiveVsLinear('x') : genLinearVsLinear('x');
+  const yEq = genLinearVsLinear('y');
+  return {
+    number: n,
+    prompt: `Find the values of <b>x</b> and <b>y</b>. Two lines intersect, forming two pairs of vertical angles.<br><b>${xEq.left} = ${xEq.right}</b> and <b>${yEq.left} = ${yEq.right}</b>`,
+    inputsHtml: `<div class="fill-row"><input class="fill-input" placeholder="x ="><input class="fill-input" placeholder="y ="></div><textarea class="write-area" rows="3" placeholder="Show your algebraic work..."></textarea>`,
+    modelHtml: `
+      <p><b>x = ${xEq.target}</b><br>${xEq.steps.join('<br>')}</p>
+      <p style="margin-top:8px;"><b>y = ${yEq.target}</b><br>${yEq.steps.join('<br>')}</p>`
+  };
+}
+
+/* ---------------------------------------------------------------------------
+   14. Two-column proof — a named theorem (Congruent Supplements / Complements
+   / Vertical Angles), with randomized angle labels each time.
+   --------------------------------------------------------------------------- */
+function genProblemNamedTheoremProof(n){
+  const labels = shuffle([1,2,3,4,5,6]).slice(0,3);
+  const [a, b, c] = labels;
+  const kind = pick(['supplements', 'complements']);
+  const word = kind === 'supplements' ? 'supplementary' : 'complementary';
+  const sum = kind === 'supplements' ? 180 : 90;
+  return {
+    number: n,
+    prompt: `Complete the two-column proof.<br><b>Given:</b> &ang;${a} and &ang;${b} are ${word}; &ang;${a} and &ang;${c} are ${word}.<br><b>Prove:</b> &ang;${b} &cong; &ang;${c}`,
+    inputsHtml: blankProofTable(5),
+    modelHtml: `
+      <table class="proof-table">
+        <tr><th>Statements</th><th>Reasons</th></tr>
+        <tr><td>1. &ang;${a} and &ang;${b} are ${word}. &ang;${a} and &ang;${c} are ${word}.</td><td>1. Given</td></tr>
+        <tr><td>2. m&ang;${a} + m&ang;${b} = ${sum}&deg;, m&ang;${a} + m&ang;${c} = ${sum}&deg;</td><td>2. Definition of ${word} angles</td></tr>
+        <tr><td>3. m&ang;${a} + m&ang;${b} = m&ang;${a} + m&ang;${c}</td><td>3. Transitive Property of Equality</td></tr>
+        <tr><td>4. m&ang;${b} = m&ang;${c}</td><td>4. Subtraction Property of Equality</td></tr>
+        <tr><td>5. &ang;${b} &cong; &ang;${c}</td><td>5. Definition of congruent angles</td></tr>
+      </table>`
+  };
+}
+
+/* ---------------------------------------------------------------------------
+   15. Two-column proof — linear pair / exterior angle, with substitution
+   and reflexive + subtraction properties (this is the multi-property proof
+   pattern students tend to find hardest).
+   --------------------------------------------------------------------------- */
+function genProblemLinearPairProof(n){
+  const [nExt, nInt, nL] = shuffle([1,2,3,4,5,6,7,8,9]).slice(0,3);
+  return {
+    number: n,
+    prompt: `Given: &ang;${nExt} and &ang;${nInt} are a linear pair; m&ang;${nExt} + m&ang;${nL} = 180&deg;.<br><b>Prove:</b> m&ang;${nInt} = m&ang;${nL}`,
+    inputsHtml: diagramLinearPairTriangle(nExt, nInt, nL) + blankProofTable(7),
+    modelHtml: `
+      <table class="proof-table">
+        <tr><th>Statements</th><th>Reasons</th></tr>
+        <tr><td>1. &ang;${nExt} and &ang;${nInt} are a linear pair</td><td>1. Given</td></tr>
+        <tr><td>2. &ang;${nExt} and &ang;${nInt} are supplementary angles</td><td>2. Definition of linear pairs</td></tr>
+        <tr><td>3. m&ang;${nExt} + m&ang;${nInt} = 180&deg;</td><td>3. Definition of supplementary angles</td></tr>
+        <tr><td>4. m&ang;${nExt} + m&ang;${nL} = 180&deg;</td><td>4. Given</td></tr>
+        <tr><td>5. m&ang;${nExt} + m&ang;${nInt} = m&ang;${nExt} + m&ang;${nL}</td><td>5. Substitution</td></tr>
+        <tr><td>6. m&ang;${nExt} = m&ang;${nExt}</td><td>6. Reflexive Property of Equality</td></tr>
+        <tr><td>7. m&ang;${nInt} = m&ang;${nL}</td><td>7. Subtraction Property of Equality</td></tr>
+      </table>`
+  };
+}
+
+/* ---------------------------------------------------------------------------
+   Shared helper: place an angle-number label so it unambiguously sits inside
+   the wedge at `vertex` between the rays toward `towardA` and `towardB` —
+   i.e. hugging the correct vertex, on the correct side, never drifting
+   toward some other point in the diagram (a label like "1" is only clear
+   if it's obviously anchored to one vertex's wedge, not floating near a
+   different vertex or crossing point).
+   --------------------------------------------------------------------------- */
+function angleLabelPos(vertex, towardA, towardB, radius){
+  function unit(from, to){
+    const dx = to[0] - from[0], dy = to[1] - from[1];
+    const len = Math.hypot(dx, dy) || 1;
+    return [dx / len, dy / len];
+  }
+  const uA = unit(vertex, towardA), uB = unit(vertex, towardB);
+  let ux = uA[0] + uB[0], uy = uA[1] + uB[1];
+  const ulen = Math.hypot(ux, uy) || 1;
+  ux /= ulen; uy /= ulen;
+  return [vertex[0] + ux * radius, vertex[1] + uy * radius];
+}
+
+function diagramLinearPairTriangle(nExt, nInt, nL){
+  const flip = Math.random() < 0.5;
+  const apexX = randInt(140, 170);
+  const mirror = (p) => flip ? [260 - p[0], p[1]] : p;
+  const J = mirror([100, 125]), L = mirror([210, 125]), K = mirror([apexX, 40]), Jext = mirror([30, 125]);
+  const [extX, extY] = angleLabelPos(J, Jext, K, 26);
+  const [intX, intY] = angleLabelPos(J, K, L, 24);
+  const [lX, lY] = angleLabelPos(L, K, J, 26);
+  return `<div class="diagram-wrap"><svg viewBox="0 0 260 150" width="260" height="150">
+    <line x1="${Jext[0]}" y1="${Jext[1]}" x2="${L[0]}" y2="${L[1]}" stroke="currentColor" stroke-width="2"/>
+    <line x1="${J[0]}" y1="${J[1]}" x2="${K[0]}" y2="${K[1]}" stroke="currentColor" stroke-width="2"/>
+    <line x1="${L[0]}" y1="${L[1]}" x2="${K[0]}" y2="${K[1]}" stroke="currentColor" stroke-width="2"/>
+    <polyline points="${Jext[0]+(flip?-11:11)},${Jext[1]-6} ${Jext[0]},${Jext[1]} ${Jext[0]+(flip?-11:11)},${Jext[1]+6}" fill="none" stroke="currentColor" stroke-width="2"/>
+    <circle cx="${J[0]}" cy="${J[1]}" r="2.5" fill="currentColor"/>
+    <circle cx="${L[0]}" cy="${L[1]}" r="2.5" fill="currentColor"/>
+    <circle cx="${K[0]}" cy="${K[1]}" r="2.5" fill="currentColor"/>
+    <text x="${K[0]-4}" y="${K[1]-8}" font-size="12" fill="currentColor">K</text>
+    <text x="${J[0]-8}" y="${J[1]+16}" font-size="12" fill="currentColor">J</text>
+    <text x="${L[0]-2}" y="${L[1]+16}" font-size="12" fill="currentColor">L</text>
+    <text x="${extX-4}" y="${extY}" font-size="12" fill="currentColor">${nExt}</text>
+    <text x="${intX-4}" y="${intY}" font-size="12" fill="currentColor">${nInt}</text>
+    <text x="${lX-4}" y="${lY}" font-size="12" fill="currentColor">${nL}</text>
+  </svg></div>`;
+}
+
+/* ---------------------------------------------------------------------------
+   16. Two-column proof — triangle with two cevians, separated givens +
+   Angle Addition Postulate + substitution + subtraction.
+   --------------------------------------------------------------------------- */
+function genProblemTriangleCevianProof(n){
+  const [n1, n2, n3, n4] = shuffle([1,2,3,4,5,6,7,8]).slice(0,4);
+  const [vS, vR, vT] = shuffle(['S','X','M','J','K','A','D','G']).slice(0,3);
+  return {
+    number: n,
+    prompt: `(Separate the givens into two different steps — the second given is used later in the proof.)<br>Given: m&ang;${vS}${vR}${vT} = m&ang;${vS}${vT}${vR}; m&ang;${n3} = m&ang;${n4}.<br><b>Prove:</b> m&ang;${n1} = m&ang;${n2}`,
+    inputsHtml: diagramTriangleCevians(vS, vR, vT, n1, n2, n3, n4) + blankProofTable(6),
+    modelHtml: `
+      <table class="proof-table">
+        <tr><th>Statements</th><th>Reasons</th></tr>
+        <tr><td>1. m&ang;${vS}${vR}${vT} = m&ang;${vS}${vT}${vR}</td><td>1. Given</td></tr>
+        <tr><td>2. m&ang;${n3} + m&ang;${n1} = m&ang;${vS}${vR}${vT}</td><td>2. Angle Addition Postulate</td></tr>
+        <tr><td>3. m&ang;${n4} + m&ang;${n2} = m&ang;${vS}${vT}${vR}</td><td>3. Angle Addition Postulate</td></tr>
+        <tr><td>4. m&ang;${n3} + m&ang;${n1} = m&ang;${n4} + m&ang;${n2}</td><td>4. Substitution</td></tr>
+        <tr><td>5. m&ang;${n4} = m&ang;${n3}</td><td>5. Given</td></tr>
+        <tr><td>6. m&ang;${n1} = m&ang;${n2}</td><td>6. Subtraction Property of Equality</td></tr>
+      </table>`
+  };
+}
+
+function diagramTriangleCevians(vS, vR, vT, n1, n2, n3, n4){
+  const flip = Math.random() < 0.5;
+  const mirror = (p) => flip ? [260 - p[0], p[1]] : p;
+  const apexX = randInt(100, 160);
+  const S = mirror([apexX, 35]), R = mirror([55, 165]), T = mirror([215, 165]);
+  const tP = 0.45 + Math.random() * 0.2, tQ = 0.45 + Math.random() * 0.2;
+  function lerp(A,B,t){ return [A[0]+(B[0]-A[0])*t, A[1]+(B[1]-A[1])*t]; }
+  const P = lerp(S, R, tP), Q = lerp(S, T, tQ);
+  function intersect(p1,p2,p3,p4){
+    const [x1,y1]=p1,[x2,y2]=p2,[x3,y3]=p3,[x4,y4]=p4;
+    const d = (x1-x2)*(y3-y4)-(y1-y2)*(x3-x4);
+    const t = ((x1-x3)*(y3-y4)-(y1-y3)*(x3-x4))/d;
+    return [x1+t*(x2-x1), y1+t*(y2-y1)];
+  }
+  const Z = intersect(R, Q, T, P);
+  // n1 and n3 both live at vertex R (upper wedge toward S, lower wedge toward T);
+  // n4 and n2 both live at vertex T (upper wedge toward S, lower wedge toward R).
+  // Each is placed hugging its OWN vertex, never drifting toward Z, P, or Q.
+  const [n1x, n1y] = angleLabelPos(R, S, Q, 28);
+  const [n3x, n3y] = angleLabelPos(R, Q, T, 24);
+  const [n4x, n4y] = angleLabelPos(T, S, P, 28);
+  const [n2x, n2y] = angleLabelPos(T, P, R, 24);
+  return `<div class="diagram-wrap"><svg viewBox="0 0 260 180" width="260" height="180">
+    <line x1="${S[0]}" y1="${S[1]}" x2="${R[0]}" y2="${R[1]}" stroke="currentColor" stroke-width="2"/>
+    <line x1="${S[0]}" y1="${S[1]}" x2="${T[0]}" y2="${T[1]}" stroke="currentColor" stroke-width="2"/>
+    <line x1="${R[0]}" y1="${R[1]}" x2="${T[0]}" y2="${T[1]}" stroke="currentColor" stroke-width="2"/>
+    <line x1="${R[0]}" y1="${R[1]}" x2="${Q[0]}" y2="${Q[1]}" stroke="currentColor" stroke-width="2"/>
+    <line x1="${T[0]}" y1="${T[1]}" x2="${P[0]}" y2="${P[1]}" stroke="currentColor" stroke-width="2"/>
+    <circle cx="${S[0]}" cy="${S[1]}" r="2.5" fill="currentColor"/>
+    <circle cx="${R[0]}" cy="${R[1]}" r="2.5" fill="currentColor"/>
+    <circle cx="${T[0]}" cy="${T[1]}" r="2.5" fill="currentColor"/>
+    <circle cx="${P[0]}" cy="${P[1]}" r="2.5" fill="currentColor"/>
+    <circle cx="${Q[0]}" cy="${Q[1]}" r="2.5" fill="currentColor"/>
+    <circle cx="${Z[0]}" cy="${Z[1]}" r="2" fill="currentColor"/>
+    <text x="${S[0]-4}" y="${S[1]-8}" font-size="12" fill="currentColor">${vS}</text>
+    <text x="${R[0]-14}" y="${R[1]+6}" font-size="12" fill="currentColor">${vR}</text>
+    <text x="${T[0]+4}" y="${T[1]+6}" font-size="12" fill="currentColor">${vT}</text>
+    <text x="${P[0]-16}" y="${P[1]-2}" font-size="11" fill="currentColor">P</text>
+    <text x="${Q[0]+4}" y="${Q[1]-2}" font-size="11" fill="currentColor">Q</text>
+    <text x="${n1x-4}" y="${n1y}" font-size="11" fill="currentColor">${n1}</text>
+    <text x="${n3x-4}" y="${n3y}" font-size="11" fill="currentColor">${n3}</text>
+    <text x="${n4x-4}" y="${n4y}" font-size="11" fill="currentColor">${n4}</text>
+    <text x="${n2x-4}" y="${n2y}" font-size="11" fill="currentColor">${n2}</text>
+  </svg></div>`;
+}
+
+/* ---------------------------------------------------------------------------
+   17. Two-column proof — segment addition, separated givens.
+   --------------------------------------------------------------------------- */
+function genProblemSegmentAdditionProof(n){
+  const [p1, p2, p3, p4, p5, p6] = shuffle(['S','I','T','R','U','N','A','B','C','D','E','F']).slice(0,6);
+  return {
+    number: n,
+    prompt: `(Separate the givens into two different steps — the second given is used later in the proof.)<br>Given: ${p1}${p3} = ${p4}${p6}; ${p2}${p3} = ${p4}${p5}.<br><b>Prove:</b> ${p1}${p2} = ${p5}${p6}`,
+    inputsHtml: diagramSegmentAddition(p1, p2, p3, p4, p5, p6) + blankProofTable(5),
+    modelHtml: `
+      <table class="proof-table">
+        <tr><th>Statements</th><th>Reasons</th></tr>
+        <tr><td>1. ${p1}${p3} = ${p4}${p6}</td><td>1. Given</td></tr>
+        <tr><td>2. ${p1}${p2} + ${p2}${p3} = ${p1}${p3}; ${p4}${p5} + ${p5}${p6} = ${p4}${p6}</td><td>2. Segment Addition Postulate</td></tr>
+        <tr><td>3. ${p1}${p2} + ${p2}${p3} = ${p4}${p5} + ${p5}${p6}</td><td>3. Substitution</td></tr>
+        <tr><td>4. ${p2}${p3} = ${p4}${p5}</td><td>4. Given</td></tr>
+        <tr><td>5. ${p1}${p2} = ${p5}${p6}</td><td>5. Subtraction Property of Equality</td></tr>
+      </table>`
+  };
+}
+
+function diagramSegmentAddition(p1, p2, p3, p4, p5, p6){
+  const y1 = 55, y2 = 115, xL = 40, xR = 220;
+  const f1 = 0.35 + Math.random() * 0.3;
+  const f2 = 0.35 + Math.random() * 0.3;
+  const x2 = xL + (xR - xL) * f1;
+  const x5 = xL + (xR - xL) * f2;
+  return `<div class="diagram-wrap"><svg viewBox="0 0 260 140" width="260" height="140">
+    <line x1="${xL}" y1="${y1}" x2="${xR}" y2="${y1}" stroke="currentColor" stroke-width="2"/>
+    <circle cx="${xL}" cy="${y1}" r="2.5" fill="currentColor"/>
+    <circle cx="${x2}" cy="${y1}" r="2.5" fill="currentColor"/>
+    <circle cx="${xR}" cy="${y1}" r="2.5" fill="currentColor"/>
+    <text x="${xL-4}" y="${y1-8}" font-size="12" fill="currentColor">${p1}</text>
+    <text x="${x2-4}" y="${y1-8}" font-size="12" fill="currentColor">${p2}</text>
+    <text x="${xR-4}" y="${y1-8}" font-size="12" fill="currentColor">${p3}</text>
+    <line x1="${xL}" y1="${y2}" x2="${xR}" y2="${y2}" stroke="currentColor" stroke-width="2"/>
+    <circle cx="${xL}" cy="${y2}" r="2.5" fill="currentColor"/>
+    <circle cx="${x5}" cy="${y2}" r="2.5" fill="currentColor"/>
+    <circle cx="${xR}" cy="${y2}" r="2.5" fill="currentColor"/>
+    <text x="${xL-4}" y="${y2-8}" font-size="12" fill="currentColor">${p4}</text>
+    <text x="${x5-4}" y="${y2-8}" font-size="12" fill="currentColor">${p5}</text>
+    <text x="${xR-4}" y="${y2-8}" font-size="12" fill="currentColor">${p6}</text>
+  </svg></div>`;
+}
+
+/* ---------------------------------------------------------------------------
+   18. Two-column proof — Transitive Property of Segment Congruence.
+   AB ≅ CD, CD ≅ EF, therefore AB ≅ EF.
+   --------------------------------------------------------------------------- */
+function genProblemTransitiveSegmentProof(n){
+  const [p1,p2,p3,p4,p5,p6] = shuffle(['A','B','C','D','E','F','G','H','J','K','L','M']).slice(0,6);
+  return {
+    number: n,
+    prompt: `Write a two-column proof for the Transitive Property of Segment Congruence.<br>Given: ${p1}${p2} &cong; ${p3}${p4}, ${p3}${p4} &cong; ${p5}${p6}<br><b>Prove:</b> ${p1}${p2} &cong; ${p5}${p6}`,
+    inputsHtml: diagramThreeSegments(p1,p2,p3,p4,p5,p6) + blankProofTable(4),
+    modelHtml: `
+      <table class="proof-table">
+        <tr><th>Statements</th><th>Reasons</th></tr>
+        <tr><td>1. ${p1}${p2} &cong; ${p3}${p4}, ${p3}${p4} &cong; ${p5}${p6}</td><td>1. Given</td></tr>
+        <tr><td>2. ${p1}${p2} = ${p3}${p4}, ${p3}${p4} = ${p5}${p6}</td><td>2. Definition of congruent segments</td></tr>
+        <tr><td>3. ${p1}${p2} = ${p5}${p6}</td><td>3. Transitive Property of Equality</td></tr>
+        <tr><td>4. ${p1}${p2} &cong; ${p5}${p6}</td><td>4. Definition of congruent segments</td></tr>
+      </table>`
+  };
+}
+
+function diagramThreeSegments(p1,p2,p3,p4,p5,p6){
+  const xL = 50, xR = 210;
+  const rows = [ [p1,p2,30], [p3,p4,80], [p5,p6,130] ];
+  const lines = rows.map(([a,b,y]) => `
+    <line x1="${xL}" y1="${y}" x2="${xR}" y2="${y}" stroke="currentColor" stroke-width="2"/>
+    <circle cx="${xL}" cy="${y}" r="2.5" fill="currentColor"/>
+    <circle cx="${xR}" cy="${y}" r="2.5" fill="currentColor"/>
+    <text x="${xL-4}" y="${y-8}" font-size="12" fill="currentColor">${a}</text>
+    <text x="${xR-4}" y="${y-8}" font-size="12" fill="currentColor">${b}</text>`).join('');
+  return `<div class="diagram-wrap"><svg viewBox="0 0 260 160" width="260" height="160">${lines}</svg></div>`;
+}
+
+/* ---------------------------------------------------------------------------
+   19. Two-column proof — Vertical Angles + Transitive Property.
+   ∠A ≅ ∠B (given); ∠A and ∠C are vertical (so congruent); therefore ∠B ≅ ∠C.
+   --------------------------------------------------------------------------- */
+function genProblemVerticalTransitiveProof(n){
+  const labels = shuffle([1,2,3,4,5,6]);
+  const idxA = randInt(0,5);
+  const idxC = (idxA + 3) % 6; // directly opposite around the 6-ray star
+  const others = [0,1,2,3,4,5].filter(i => i !== idxA && i !== idxC);
+  const idxB = pick(others);
+  const [nA, nB, nC] = [labels[idxA], labels[idxB], labels[idxC]];
+  return {
+    number: n,
+    prompt: `Write a proof using any format (two-column or paragraph).<br>Given: &ang;${nA} &cong; &ang;${nB}<br><b>Prove:</b> &ang;${nB} &cong; &ang;${nC}`,
+    inputsHtml: diagramSixRayStar(labels) + blankProofTable(3),
+    modelHtml: `
+      <table class="proof-table">
+        <tr><th>Statements</th><th>Reasons</th></tr>
+        <tr><td>1. &ang;${nA} &cong; &ang;${nB}</td><td>1. Given</td></tr>
+        <tr><td>2. &ang;${nA} &cong; &ang;${nC}</td><td>2. Vertical Angles Congruence Theorem</td></tr>
+        <tr><td>3. &ang;${nB} &cong; &ang;${nC}</td><td>3. Transitive Property of Angle Congruence</td></tr>
+      </table>`
+  };
+}
+
+function diagramSixRayStar(labels){
+  const cx = 130, cy = 90, r = 70;
+  // 3 lines through the center at randomized-but-ordered angles, 6 rays total
+  const gaps = [randInt(20,40), randInt(20,40), randInt(20,40)];
+  let base = randInt(0, 30);
+  const thetas = [base, base + gaps[0], base + gaps[0] + gaps[1]]; // 3 line directions, all < 180
+  function pt(deg, radius){
+    const rad = deg * Math.PI / 180;
+    return [cx + radius*Math.cos(rad), cy - radius*Math.sin(rad)];
+  }
+  const rayAngles = [thetas[0], thetas[1], thetas[2], thetas[0]+180, thetas[1]+180, thetas[2]+180];
+  const linesSvg = thetas.map(t => {
+    const [x1,y1] = pt(t, r), [x2,y2] = pt(t+180, r);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="2"/>`;
+  }).join('');
+  const labelsSvg = rayAngles.map((ang, i) => {
+    const [lx, ly] = pt(ang, 40);
+    return `<text x="${lx-4}" y="${ly}" font-size="12" fill="currentColor">${labels[i]}</text>`;
+  }).join('');
+  return `<div class="diagram-wrap"><svg viewBox="0 0 260 180" width="260" height="180">
+    ${linesSvg}
+    <circle cx="${cx}" cy="${cy}" r="2.5" fill="currentColor"/>
+    ${labelsSvg}
+  </svg></div>`;
+}
+
+/* ---------------------------------------------------------------------------
+   20. Two-column proof — Linear Pair + Congruent Supplements Theorem
+   (a "shortcut" style proof using the named theorem directly).
+   --------------------------------------------------------------------------- */
+function genProblemLinearPairSupplementsProof(n){
+  const [nA, nB, nC] = shuffle([1,2,3,4,5,6,7,8]).slice(0,3);
+  return {
+    number: n,
+    prompt: `Write a two-column proof.<br>Given: &ang;${nA} and &ang;${nB} are supplementary; &ang;${nA} and &ang;${nC} are a linear pair.<br><b>Prove:</b> &ang;${nB} &cong; &ang;${nC}`,
+    inputsHtml: diagramSimpleLinearPair(nA, nC) + blankProofTable(4),
+    modelHtml: `
+      <table class="proof-table">
+        <tr><th>Statements</th><th>Reasons</th></tr>
+        <tr><td>1. &ang;${nA} and &ang;${nB} are supplementary</td><td>1. Given</td></tr>
+        <tr><td>2. &ang;${nA} and &ang;${nC} are a linear pair</td><td>2. Given</td></tr>
+        <tr><td>3. &ang;${nA} and &ang;${nC} are supplementary</td><td>3. Linear Pair Postulate</td></tr>
+        <tr><td>4. &ang;${nB} &cong; &ang;${nC}</td><td>4. Congruent Supplements Theorem</td></tr>
+      </table>`
+  };
+}
+
+function diagramSimpleLinearPair(nA, nC){
+  const M = [130, 100];
+  const flip = Math.random() < 0.5;
+  const upDeg = randInt(50, 130);
+  function pt(deg, radius){
+    const rad = deg * Math.PI / 180;
+    return [M[0] + radius*Math.cos(rad), M[1] - radius*Math.sin(rad)];
+  }
+  const left = pt(180, 100), right = pt(0, 100), up = pt(upDeg, 90);
+  const nLeft = flip ? nA : nC, nRight = flip ? nC : nA;
+  const [leftX, leftY] = angleLabelPos(M, up, left, 30);
+  const [rightX, rightY] = angleLabelPos(M, up, right, 30);
+  return `<div class="diagram-wrap"><svg viewBox="0 0 260 140" width="260" height="140">
+    <line x1="${left[0]}" y1="${left[1]}" x2="${right[0]}" y2="${right[1]}" stroke="currentColor" stroke-width="2"/>
+    <line x1="${M[0]}" y1="${M[1]}" x2="${up[0]}" y2="${up[1]}" stroke="currentColor" stroke-width="2"/>
+    <circle cx="${M[0]}" cy="${M[1]}" r="2.5" fill="currentColor"/>
+    <text x="${leftX-4}" y="${leftY}" font-size="12" fill="currentColor">${nLeft}</text>
+    <text x="${rightX-4}" y="${rightY}" font-size="12" fill="currentColor">${nRight}</text>
+  </svg></div>`;
+}
+
+/* ---------------------------------------------------------------------------
+   21. Two-column proof — Segment Addition "bowtie", reasons-only fill-in.
+   Given AX ≅ DX, XB ≅ XC. Prove AC ≅ BD.
+   --------------------------------------------------------------------------- */
+function genProblemBowtieProof(n){
+  const [pA,pB,pC,pD,pX] = shuffle(['A','B','C','D','G','H','J','K']).slice(0,4).concat(['X']);
+  const statements = [
+    `${pA}${pX} &cong; ${pD}${pX}`,
+    `${pA}${pX} = ${pD}${pX}`,
+    `${pX}${pB} &cong; ${pX}${pC}`,
+    `${pX}${pB} = ${pX}${pC}`,
+    `${pA}${pX} + ${pX}${pC} = ${pA}${pC}`,
+    `${pD}${pX} + ${pX}${pB} = ${pD}${pB}`,
+    `${pA}${pC} = ${pD}${pX} + ${pX}${pB}`,
+    `${pA}${pC} = ${pD}${pB}`,
+    `${pA}${pC} &cong; ${pD}${pB}`
+  ];
+  const reasons = [
+    'Given',
+    'Definition of congruent segments',
+    'Given',
+    'Definition of congruent segments',
+    'Segment Addition Postulate',
+    'Segment Addition Postulate',
+    'Substitution Property of Equality',
+    'Substitution Property of Equality',
+    'Definition of congruent segments'
+  ];
+  const tableRows = statements.map((s,i) => `<tr><td>${i+1}. ${s}</td><td>${i+1}. ${reasons[i]}</td></tr>`).join('');
+  return {
+    number: n,
+    prompt: `Enter the reasons in the correct positions to complete the two-column proof.<br>Given: ${pA}${pX} &cong; ${pD}${pX}, ${pX}${pB} &cong; ${pX}${pC}<br><b>Prove:</b> ${pA}${pC} &cong; ${pD}${pB}`,
+    inputsHtml: diagramBowtie(pA,pB,pC,pD,pX) + reasonsOnlyProofTable(statements.map((s,i) => `${i+1}. ${s}`)),
+    modelHtml: `
+      <table class="proof-table">
+        <tr><th>Statements</th><th>Reasons</th></tr>
+        ${tableRows}
+      </table>`
+  };
+}
+
+function diagramBowtie(pA,pB,pC,pD,pX){
+  const A = [50, 40], B = [210, 40], C = [210, 150], D = [50, 150];
+  function intersect(p1,p2,p3,p4){
+    const [x1,y1]=p1,[x2,y2]=p2,[x3,y3]=p3,[x4,y4]=p4;
+    const d = (x1-x2)*(y3-y4)-(y1-y2)*(x3-x4);
+    const t = ((x1-x3)*(y3-y4)-(y1-y3)*(x3-x4))/d;
+    return [x1+t*(x2-x1), y1+t*(y2-y1)];
+  }
+  const X = intersect(A,C,D,B);
+  return `<div class="diagram-wrap"><svg viewBox="0 0 260 190" width="260" height="190">
+    <line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="currentColor" stroke-width="2"/>
+    <line x1="${B[0]}" y1="${B[1]}" x2="${C[0]}" y2="${C[1]}" stroke="currentColor" stroke-width="2"/>
+    <line x1="${C[0]}" y1="${C[1]}" x2="${D[0]}" y2="${D[1]}" stroke="currentColor" stroke-width="2"/>
+    <line x1="${D[0]}" y1="${D[1]}" x2="${A[0]}" y2="${A[1]}" stroke="currentColor" stroke-width="2"/>
+    <line x1="${A[0]}" y1="${A[1]}" x2="${C[0]}" y2="${C[1]}" stroke="currentColor" stroke-width="2"/>
+    <line x1="${D[0]}" y1="${D[1]}" x2="${B[0]}" y2="${B[1]}" stroke="currentColor" stroke-width="2"/>
+    <circle cx="${A[0]}" cy="${A[1]}" r="2.5" fill="currentColor"/>
+    <circle cx="${B[0]}" cy="${B[1]}" r="2.5" fill="currentColor"/>
+    <circle cx="${C[0]}" cy="${C[1]}" r="2.5" fill="currentColor"/>
+    <circle cx="${D[0]}" cy="${D[1]}" r="2.5" fill="currentColor"/>
+    <circle cx="${X[0]}" cy="${X[1]}" r="2.5" fill="currentColor"/>
+    <text x="${A[0]-14}" y="${A[1]-4}" font-size="12" fill="currentColor">${pA}</text>
+    <text x="${B[0]+6}" y="${B[1]-4}" font-size="12" fill="currentColor">${pB}</text>
+    <text x="${C[0]+6}" y="${C[1]+14}" font-size="12" fill="currentColor">${pC}</text>
+    <text x="${D[0]-14}" y="${D[1]+14}" font-size="12" fill="currentColor">${pD}</text>
+    <text x="${X[0]+6}" y="${X[1]-6}" font-size="11" fill="currentColor">${pX}</text>
+  </svg></div>`;
+}
+
+/* ---------------------------------------------------------------------------
+   22. Two-column proof — Angle Bisector + Transitive Property.
+   Ray bisects an angle into ∠1 and ∠2; ∠2 ≅ ∠3 (elsewhere); prove ∠1 ≅ ∠3.
+   --------------------------------------------------------------------------- */
+function genProblemBisectorTransitiveProof(n){
+  const [n1, n2, n3] = shuffle([1,2,3,4,5,6,7,8]).slice(0,3);
+  const [vD, vE, vF, vQ] = shuffle(['D','E','F','Q','P','G','H','J']).slice(0,4);
+  return {
+    number: n,
+    prompt: `Write a proof using any format.<br>Given: Ray ${vQ}${vE} bisects &ang;${vD}${vQ}${vF} (forming &ang;${n1} and &ang;${n2}); &ang;${n2} &cong; &ang;${n3}<br><b>Prove:</b> &ang;${n1} &cong; &ang;${n3}`,
+    inputsHtml: diagramAngleBisectorPair(vD, vE, vF, vQ, n1, n2) + blankProofTable(4),
+    modelHtml: `
+      <table class="proof-table">
+        <tr><th>Statements</th><th>Reasons</th></tr>
+        <tr><td>1. Ray ${vQ}${vE} bisects &ang;${vD}${vQ}${vF}</td><td>1. Given</td></tr>
+        <tr><td>2. &ang;${n1} &cong; &ang;${n2}</td><td>2. Definition of angle bisector</td></tr>
+        <tr><td>3. &ang;${n2} &cong; &ang;${n3}</td><td>3. Given</td></tr>
+        <tr><td>4. &ang;${n1} &cong; &ang;${n3}</td><td>4. Transitive Property of Angle Congruence</td></tr>
+      </table>`
+  };
+}
+
+function diagramAngleBisectorPair(vD, vE, vF, vQ, n1, n2){
+  const Q = [75, 130];
+  const total = randInt(50, 80);
+  const startDeg = randInt(15, 30);
+  function pt(deg, radius){
+    const rad = deg * Math.PI / 180;
+    return [Q[0] + radius*Math.cos(rad), Q[1] - radius*Math.sin(rad)];
+  }
+  const D = pt(startDeg, 100), E = pt(startDeg + total/2, 95), F = pt(startDeg + total, 100);
+  const [n1x, n1y] = angleLabelPos(Q, D, E, 30);
+  const [n2x, n2y] = angleLabelPos(Q, E, F, 30);
+  return `<div class="diagram-wrap"><svg viewBox="0 0 260 150" width="260" height="150">
+    <line x1="${Q[0]}" y1="${Q[1]}" x2="${D[0]}" y2="${D[1]}" stroke="currentColor" stroke-width="2"/>
+    <line x1="${Q[0]}" y1="${Q[1]}" x2="${E[0]}" y2="${E[1]}" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>
+    <line x1="${Q[0]}" y1="${Q[1]}" x2="${F[0]}" y2="${F[1]}" stroke="currentColor" stroke-width="2"/>
+    <circle cx="${Q[0]}" cy="${Q[1]}" r="2.5" fill="currentColor"/>
+    <text x="${D[0]+2}" y="${D[1]-4}" font-size="12" fill="currentColor">${vD}</text>
+    <text x="${E[0]+2}" y="${E[1]-8}" font-size="12" fill="currentColor">${vE}</text>
+    <text x="${F[0]+2}" y="${F[1]-4}" font-size="12" fill="currentColor">${vF}</text>
+    <text x="${Q[0]-12}" y="${Q[1]+14}" font-size="12" fill="currentColor">${vQ}</text>
+    <text x="${n1x-4}" y="${n1y}" font-size="11" fill="currentColor">${n1}</text>
+    <text x="${n2x-4}" y="${n2y}" font-size="11" fill="currentColor">${n2}</text>
+  </svg></div>`;
+}
+
+/* ---------------------------------------------------------------------------
+   23. Two-column proof — four rays from one vertex sharing a middle angle.
+   Given m∠(q1 B q3) = m∠(q2 B q4); prove m∠n1 = m∠n3, via Angle Addition +
+   Substitution + REFLEXIVE Property (for the shared middle angle) +
+   Subtraction, ending with the equal-measures → congruent step.
+   --------------------------------------------------------------------------- */
+function genProblemSharedAngleProof(n){
+  const [q1,q2,q3,q4] = shuffle(['A','C','D','E','F','G','H','J']).slice(0,4);
+  const vB = pick(['B','X','M','P','Q','R']);
+  const [n1,n2,n3] = shuffle([1,2,3,4,5,6,7,8]).slice(0,3);
+  return {
+    number: n,
+    prompt: `Fill in each reason to support each statement to prove that m&ang;${n1} = m&ang;${n3}.<br>In the diagram, m&ang;${q1}${vB}${q3} = m&ang;${q2}${vB}${q4}.`,
+    inputsHtml: diagramFourRayFan(q1,q2,q3,q4,vB,n1,n2,n3) + blankProofTable(6),
+    modelHtml: `
+      <table class="proof-table">
+        <tr><th>Statements</th><th>Reasons</th></tr>
+        <tr><td>1. m&ang;${q1}${vB}${q3} = m&ang;${q2}${vB}${q4}</td><td>1. Given</td></tr>
+        <tr><td>2. m&ang;${q1}${vB}${q3} = m&ang;${n1} + m&ang;${n2}, and m&ang;${q2}${vB}${q4} = m&ang;${n2} + m&ang;${n3}</td><td>2. Angle Addition Postulate</td></tr>
+        <tr><td>3. m&ang;${n1} + m&ang;${n2} = m&ang;${n2} + m&ang;${n3}</td><td>3. Substitution Property of Equality</td></tr>
+        <tr><td>4. m&ang;${n2} = m&ang;${n2}</td><td>4. Reflexive Property of Equality</td></tr>
+        <tr><td>5. m&ang;${n1} = m&ang;${n3}</td><td>5. Subtraction Property of Equality</td></tr>
+        <tr><td>6. &ang;${n1} &cong; &ang;${n3}</td><td>6. Definition of congruent angles</td></tr>
+      </table>`
+  };
+}
+
+function diagramFourRayFan(q1,q2,q3,q4,vB,n1,n2,n3){
+  const B = [70, 150];
+  const total = randInt(70, 100);
+  const startDeg = randInt(15, 25);
+  const gap1 = 0.25 + Math.random() * 0.15, gap2 = gap1 + 0.15 + Math.random() * 0.1; // guarantees angle 2 is never too narrow to label
+  function pt(deg, radius){
+    const rad = deg * Math.PI / 180;
+    return [B[0] + radius*Math.cos(rad), B[1] - radius*Math.sin(rad)];
+  }
+  const d1 = startDeg, d4 = startDeg + total;
+  const d2 = startDeg + total * gap1, d3 = startDeg + total * gap2;
+  const R1 = pt(d1, 100), R2 = pt(d2, 95), R3 = pt(d3, 95), R4 = pt(d4, 100);
+  const [n1x,n1y] = angleLabelPos(B, R1, R2, 55);
+  const [n2x,n2y] = angleLabelPos(B, R2, R3, 72);
+  const [n3x,n3y] = angleLabelPos(B, R3, R4, 55);
+  return `<div class="diagram-wrap"><svg viewBox="0 0 260 170" width="260" height="170">
+    <line x1="${B[0]}" y1="${B[1]}" x2="${R1[0]}" y2="${R1[1]}" stroke="currentColor" stroke-width="2"/>
+    <line x1="${B[0]}" y1="${B[1]}" x2="${R2[0]}" y2="${R2[1]}" stroke="currentColor" stroke-width="2"/>
+    <line x1="${B[0]}" y1="${B[1]}" x2="${R3[0]}" y2="${R3[1]}" stroke="currentColor" stroke-width="2"/>
+    <line x1="${B[0]}" y1="${B[1]}" x2="${R4[0]}" y2="${R4[1]}" stroke="currentColor" stroke-width="2"/>
+    <circle cx="${B[0]}" cy="${B[1]}" r="2.5" fill="currentColor"/>
+    <text x="${R1[0]+2}" y="${R1[1]-4}" font-size="12" fill="currentColor">${q1}</text>
+    <text x="${R2[0]+2}" y="${R2[1]-6}" font-size="12" fill="currentColor">${q2}</text>
+    <text x="${R3[0]+2}" y="${R3[1]-6}" font-size="12" fill="currentColor">${q3}</text>
+    <text x="${R4[0]+2}" y="${R4[1]-4}" font-size="12" fill="currentColor">${q4}</text>
+    <text x="${B[0]-14}" y="${B[1]+14}" font-size="12" fill="currentColor">${vB}</text>
+    <text x="${n1x-4}" y="${n1y}" font-size="11" fill="currentColor">${n1}</text>
+    <text x="${n2x-4}" y="${n2y}" font-size="11" fill="currentColor">${n2}</text>
+    <text x="${n3x-4}" y="${n3y}" font-size="11" fill="currentColor">${n3}</text>
+  </svg></div>`;
+}
+
+/* ---------------------------------------------------------------------------
+   24. Two-column proof — four collinear points sharing a middle segment.
+   Given AC = BD; prove AB ≅ CD, via Segment Addition + Substitution +
+   REFLEXIVE Property (for the shared middle segment BC) + Subtraction.
+   --------------------------------------------------------------------------- */
+function genProblemSharedSegmentProof(n){
+  const [p1,p2,p3,p4] = shuffle(['A','B','C','D','E','F','G','H']).slice(0,4);
+  return {
+    number: n,
+    prompt: `Fill in the missing statement or reason. Be careful to use proper notation.<br>Given: ${p1}${p3} = ${p2}${p4}<br><b>Prove:</b> ${p1}${p2} &cong; ${p3}${p4}`,
+    inputsHtml: diagramFourCollinearPoints(p1,p2,p3,p4) + blankProofTable(6),
+    modelHtml: `
+      <table class="proof-table">
+        <tr><th>Statements</th><th>Reasons</th></tr>
+        <tr><td>1. ${p1}${p3} = ${p2}${p4}</td><td>1. Given</td></tr>
+        <tr><td>2. ${p1}${p3} = ${p1}${p2} + ${p2}${p3}, and ${p2}${p4} = ${p2}${p3} + ${p3}${p4}</td><td>2. Segment Addition Postulate</td></tr>
+        <tr><td>3. ${p1}${p2} + ${p2}${p3} = ${p2}${p3} + ${p3}${p4}</td><td>3. Substitution Property of Equality</td></tr>
+        <tr><td>4. ${p2}${p3} = ${p2}${p3}</td><td>4. Reflexive Property of Equality</td></tr>
+        <tr><td>5. ${p1}${p2} = ${p3}${p4}</td><td>5. Subtraction Property of Equality</td></tr>
+        <tr><td>6. ${p1}${p2} &cong; ${p3}${p4}</td><td>6. Definition of congruent segments</td></tr>
+      </table>`
+  };
+}
+
+function diagramFourCollinearPoints(p1,p2,p3,p4){
+  const y = 90, xL = 40, xR = 220;
+  const f2 = 0.2 + Math.random() * 0.15, f3 = 0.55 + Math.random() * 0.15;
+  const x2 = xL + (xR-xL)*f2, x3 = xL + (xR-xL)*f3;
+  return `<div class="diagram-wrap"><svg viewBox="0 0 260 130" width="260" height="130">
+    <line x1="${xL}" y1="${y}" x2="${xR}" y2="${y}" stroke="currentColor" stroke-width="2"/>
+    <circle cx="${xL}" cy="${y}" r="2.5" fill="currentColor"/>
+    <circle cx="${x2}" cy="${y}" r="2.5" fill="currentColor"/>
+    <circle cx="${x3}" cy="${y}" r="2.5" fill="currentColor"/>
+    <circle cx="${xR}" cy="${y}" r="2.5" fill="currentColor"/>
+    <text x="${xL-4}" y="${y-10}" font-size="12" fill="currentColor">${p1}</text>
+    <text x="${x2-4}" y="${y-10}" font-size="12" fill="currentColor">${p2}</text>
+    <text x="${x3-4}" y="${y-10}" font-size="12" fill="currentColor">${p3}</text>
+    <text x="${xR-4}" y="${y-10}" font-size="12" fill="currentColor">${p4}</text>
+  </svg></div>`;
+}
+
+/* ---------------------------------------------------------------------------
+   25. "What's the very first step?" recognition drill.
+   The specific skill this reinforces: several definitions/postulates require
+   an intermediate statement (a right-angle or congruence declaration) before
+   any equation can be written, while others go straight to an equation.
+   Mixing both kinds as options — with the tempting "jump straight to the
+   number" answer as a distractor when it's wrong — directly targets the
+   mistake of skipping that intermediate step.
+   --------------------------------------------------------------------------- */
+const DEFINITION_CHAIN = {
+  rightAngle(){
+    const n1 = randInt(1,9);
+    return {
+      given: `&ang;${n1} is a right angle.`,
+      correct: `m&ang;${n1} = 90&deg;`,
+      reason: 'Definition of a Right Angle',
+      wrongs: [`m&ang;${n1} = 180&deg;`, `m&ang;${n1} = 45&deg;`, `&ang;${n1} is a straight angle.`]
+    };
+  },
+  complementary(){
+    const [n1,n2] = shuffle([1,2,3,4,5,6,7,8,9]).slice(0,2);
+    return {
+      given: `&ang;${n1} and &ang;${n2} are complementary angles.`,
+      correct: `m&ang;${n1} + m&ang;${n2} = 90&deg;`,
+      reason: 'Definition of Complementary Angles',
+      wrongs: [`m&ang;${n1} + m&ang;${n2} = 180&deg;`, `&ang;${n1} &cong; &ang;${n2}`, `m&ang;${n1} = m&ang;${n2}`]
+    };
+  },
+  supplementary(){
+    const [n1,n2] = shuffle([1,2,3,4,5,6,7,8,9]).slice(0,2);
+    return {
+      given: `&ang;${n1} and &ang;${n2} are supplementary angles.`,
+      correct: `m&ang;${n1} + m&ang;${n2} = 180&deg;`,
+      reason: 'Definition of Supplementary Angles',
+      wrongs: [`m&ang;${n1} + m&ang;${n2} = 90&deg;`, `&ang;${n1} &cong; &ang;${n2}`, `&ang;${n1} and &ang;${n2} are a linear pair.`]
+    };
+  },
+  linearPair(){
+    const [n1,n2] = shuffle([1,2,3,4,5,6,7,8,9]).slice(0,2);
+    return {
+      given: `&ang;${n1} and &ang;${n2} are a linear pair.`,
+      correct: `&ang;${n1} and &ang;${n2} are supplementary angles.`,
+      reason: 'Linear Pair Postulate',
+      wrongs: [`m&ang;${n1} + m&ang;${n2} = 180&deg;`, `&ang;${n1} &cong; &ang;${n2}`, `m&ang;${n1} = 90&deg;`]
+    };
+  },
+  perpendicular(){
+    const [l1a,l1b,l2a,l2b,pX] = shuffle(['A','B','C','D','E','F','G','H','J']).slice(0,5);
+    return {
+      given: `Line ${l1a}${l1b} is perpendicular to line ${l2a}${l2b} at point ${pX}.`,
+      correct: `The angles formed at ${pX} are right angles.`,
+      reason: 'Definition of Perpendicular Lines',
+      wrongs: [`m&ang;${l1a}${pX}${l2a} = 90&deg;`, `${l1a}${pX} &cong; ${pX}${l2a}`, `Line ${l1a}${l1b} and line ${l2a}${l2b} are parallel.`]
+    };
+  },
+  angleBisector(){
+    const [p1,pV,p2,p3] = shuffle(['A','B','C','D','E','F','G','H']).slice(0,4);
+    return {
+      given: `Ray ${pV}${p2} bisects &ang;${p1}${pV}${p3}.`,
+      correct: `&ang;${p1}${pV}${p2} &cong; &ang;${p2}${pV}${p3}`,
+      reason: 'Definition of Angle Bisector',
+      wrongs: [`m&ang;${p1}${pV}${p2} + m&ang;${p2}${pV}${p3} = 180&deg;`, `&ang;${p1}${pV}${p2} &cong; &ang;${p1}${pV}${p3}`, `${p1}${pV} &cong; ${pV}${p3}`]
+    };
+  },
+  segmentBisector(){
+    const [a,m,b] = shuffle(['A','B','C','D','E','F','G','H']).slice(0,3);
+    return {
+      given: `Point ${m} bisects segment ${a}${b}.`,
+      correct: `${a}${m} &cong; ${m}${b}`,
+      reason: 'Definition of Segment Bisector',
+      wrongs: [`${a}${m} &cong; ${a}${b}`, `${m}${b} &gt; ${a}${m}`, `Segment ${a}${b} bisects point ${m}.`]
+    };
+  },
+  midpoint(){
+    const [a,m,b] = shuffle(['A','B','C','D','E','F','G','H']).slice(0,3);
+    return {
+      given: `${m} is the midpoint of segment ${a}${b}.`,
+      correct: `${a}${m} &cong; ${m}${b}`,
+      reason: 'Definition of Midpoint',
+      wrongs: [`${a}${m} &cong; ${a}${b}`, `${m}${b} &gt; ${a}${m}`, `${b} is the midpoint of segment ${a}${m}.`]
+    };
+  },
+  segmentAddition(){
+    const [a,b,c] = shuffle(['A','B','C','D','E','F','G','H']).slice(0,3);
+    return {
+      given: `Point ${b} is between points ${a} and ${c} on segment ${a}${c}.`,
+      correct: `${a}${b} + ${b}${c} = ${a}${c}`,
+      reason: 'Segment Addition Postulate',
+      wrongs: [`${a}${b} &cong; ${b}${c}`, `${a}${c} + ${b}${c} = ${a}${b}`, `${a}${b} = ${a}${c}`]
+    };
+  },
+  angleAddition(){
+    const [a,b,c,d] = shuffle(['A','B','C','D','E','F','G','H']).slice(0,4);
+    return {
+      given: `Ray ${b}${d} lies between rays ${b}${a} and ${b}${c}.`,
+      correct: `m&ang;${a}${b}${d} + m&ang;${d}${b}${c} = m&ang;${a}${b}${c}`,
+      reason: 'Angle Addition Postulate',
+      wrongs: [`&ang;${a}${b}${d} &cong; &ang;${d}${b}${c}`, `m&ang;${a}${b}${c} + m&ang;${d}${b}${c} = m&ang;${a}${b}${d}`, `m&ang;${a}${b}${d} = m&ang;${a}${b}${c}`]
+    };
+  }
+};
+
+function genProblemFirstStepMC(n){
+  const keys = Object.keys(DEFINITION_CHAIN);
+  const key = pick(keys);
+  const item = DEFINITION_CHAIN[key]();
+  const options = shuffle([item.correct, ...item.wrongs]);
+  const correctIndex = options.indexOf(item.correct);
+  return {
+    number: n,
+    type: 'mc',
+    prompt: `Given: <b>${item.given}</b><br>What is the very next true statement you can write &mdash; before doing any arithmetic?`,
+    options,
+    correctIndex,
+    reasonText: item.reason
+  };
+}
+
+/* ---------------------------------------------------------------------------
+   26. Two-column proof — Perpendicular Lines → Right Angles.
+   Reinforces the same "intermediate step" idea inside a full proof: you
+   can't jump from "perpendicular" straight to "= 90°".
+   --------------------------------------------------------------------------- */
+function genProblemPerpendicularProof(n){
+  const [pA,pX,pC,pD] = shuffle(['A','B','C','D','E','F','G','H']).slice(0,4);
+  return {
+    number: n,
+    prompt: `Write a two-column proof.<br>Given: Line ${pA}${pX} is perpendicular to line ${pC}${pD} at point ${pX}.<br><b>Prove:</b> &ang;${pA}${pX}${pC} &cong; &ang;${pA}${pX}${pD}`,
+    inputsHtml: diagramPerpendicular(pA,pX,pC,pD) + blankProofTable(5),
+    modelHtml: `
+      <table class="proof-table">
+        <tr><th>Statements</th><th>Reasons</th></tr>
+        <tr><td>1. Line ${pA}${pX} &perp; line ${pC}${pD}</td><td>1. Given</td></tr>
+        <tr><td>2. &ang;${pA}${pX}${pC} and &ang;${pA}${pX}${pD} are right angles</td><td>2. Definition of Perpendicular Lines</td></tr>
+        <tr><td>3. m&ang;${pA}${pX}${pC} = 90&deg;, m&ang;${pA}${pX}${pD} = 90&deg;</td><td>3. Definition of a Right Angle</td></tr>
+        <tr><td>4. m&ang;${pA}${pX}${pC} = m&ang;${pA}${pX}${pD}</td><td>4. Transitive Property of Equality</td></tr>
+        <tr><td>5. &ang;${pA}${pX}${pC} &cong; &ang;${pA}${pX}${pD}</td><td>5. Definition of Congruent Angles</td></tr>
+      </table>`
+  };
+}
+
+function diagramPerpendicular(pA,pX,pC,pD){
+  const X = [130, 85];
+  return `<div class="diagram-wrap"><svg viewBox="0 0 260 170" width="260" height="170">
+    <line x1="${X[0]}" y1="20" x2="${X[0]}" y2="150" stroke="currentColor" stroke-width="2"/>
+    <line x1="20" y1="${X[1]}" x2="240" y2="${X[1]}" stroke="currentColor" stroke-width="2"/>
+    <rect x="${X[0]}" y="${X[1]-14}" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="${X[0]}" cy="${X[1]}" r="2.5" fill="currentColor"/>
+    <text x="${X[0]-4}" y="14" font-size="12" fill="currentColor">${pA}</text>
+    <text x="${X[0]+6}" y="${X[1]+16}" font-size="12" fill="currentColor">${pX}</text>
+    <text x="244" y="${X[1]+4}" font-size="12" fill="currentColor">${pC}</text>
+    <text x="8" y="${X[1]+4}" font-size="12" fill="currentColor">${pD}</text>
+  </svg></div>`;
+}
+
+/* ---------------------------------------------------------------------------
+   27. Two-column proof — Midpoint → Congruent Segments + Transitive.
+   --------------------------------------------------------------------------- */
+function genProblemMidpointTransitiveProof(n){
+  const [pA,pM,pB,pQ1,pQ2] = shuffle(['A','B','C','D','E','F','G','H','J','K']).slice(0,5);
+  const seg = `${pQ1}${pQ2}`;
+  return {
+    number: n,
+    prompt: `Write a proof using any format.<br>Given: ${pM} is the midpoint of segment ${pA}${pB}; ${pA}${pM} &cong; ${seg}<br><b>Prove:</b> ${pM}${pB} &cong; ${seg}`,
+    inputsHtml: diagramMidpoint(pA,pM,pB) + blankProofTable(4),
+    modelHtml: `
+      <table class="proof-table">
+        <tr><th>Statements</th><th>Reasons</th></tr>
+        <tr><td>1. ${pM} is the midpoint of segment ${pA}${pB}</td><td>1. Given</td></tr>
+        <tr><td>2. ${pA}${pM} &cong; ${pM}${pB}</td><td>2. Definition of Midpoint</td></tr>
+        <tr><td>3. ${pA}${pM} &cong; ${seg}</td><td>3. Given</td></tr>
+        <tr><td>4. ${pM}${pB} &cong; ${seg}</td><td>4. Transitive Property of Segment Congruence</td></tr>
+      </table>`
+  };
+}
+
+function diagramMidpoint(pA,pM,pB){
+  const y = 80, xL = 50, xR = 210, xM = 130;
+  return `<div class="diagram-wrap"><svg viewBox="0 0 260 120" width="260" height="120">
+    <line x1="${xL}" y1="${y}" x2="${xR}" y2="${y}" stroke="currentColor" stroke-width="2"/>
+    <circle cx="${xL}" cy="${y}" r="2.5" fill="currentColor"/>
+    <circle cx="${xM}" cy="${y}" r="2.5" fill="currentColor"/>
+    <circle cx="${xR}" cy="${y}" r="2.5" fill="currentColor"/>
+    <text x="${xL-4}" y="${y-10}" font-size="12" fill="currentColor">${pA}</text>
+    <text x="${xM-4}" y="${y-10}" font-size="12" fill="currentColor">${pM}</text>
+    <text x="${xR-4}" y="${y-10}" font-size="12" fill="currentColor">${pB}</text>
+  </svg></div>`;
+}
+
+/* ---------------------------------------------------------------------------
+   Assemble a full test
+   --------------------------------------------------------------------------- */
+const PROOF_GENERATORS = [
+  genProblemAngleAdditionProof,
+  genProblemNamedTheoremProof,
+  genProblemLinearPairProof,
+  genProblemTriangleCevianProof,
+  genProblemSegmentAdditionProof,
+  genProblemTransitiveSegmentProof,
+  genProblemVerticalTransitiveProof,
+  genProblemLinearPairSupplementsProof,
+  genProblemBowtieProof,
+  genProblemBisectorTransitiveProof,
+  genProblemSharedAngleProof,
+  genProblemSharedSegmentProof,
+  genProblemPerpendicularProof,
+  genProblemMidpointTransitiveProof
+];
+
+function generateTest(){
+  const propertyKinds = shuffle(['addition','reflexive','distributive','symmetric','transitive','substitution']).slice(0,3);
+  const xyStyles = shuffle(['linear','distributive']);
+  const proofPicks = shuffle(PROOF_GENERATORS).slice(0, 5);
+  let n = 0;
+  const nonProofProblems = [
+    genProblemConditionalRewrite(++n),
+    genProblemConditionalFamily(++n),
+    genProblemBiconditional(++n),
+    genProblemNumberPattern(++n),
+    genProblemLetterPattern(++n),
+    genProblemProperty(++n, propertyKinds[0]),
+    genProblemProperty(++n, propertyKinds[1]),
+    genProblemProperty(++n, propertyKinds[2]),
+    genProblemBisector(++n),
+    genProblemVerticalAngles(++n),
+    genProblemSolveXY(++n, xyStyles[0]),
+    genProblemSolveXY(++n, xyStyles[1]),
+    genProblemFirstStepMC(++n),
+    genProblemFirstStepMC(++n)
+  ];
+  const proofProblems = proofPicks.map(fn => fn(++n));
+  return nonProofProblems.concat(proofProblems);
+}
+
+// Symbol-insert buttons (&ang; / &cong;) work on whichever proof-table input
+// she last focused, so they stay usable even after rows are added dynamically.
+let lastFocusedInput = null;
+document.addEventListener('focusin', (e) => {
+  if (e.target.matches && e.target.matches('.blank-proof-table input, .fill-input, .write-area')){
+    lastFocusedInput = e.target;
+  }
+});
+
+function insertSymbol(symbol){
+  const el = lastFocusedInput;
+  if (!el || !document.contains(el)) return;
+  const start = el.selectionStart ?? el.value.length;
+  const end = el.selectionEnd ?? el.value.length;
+  el.value = el.value.slice(0, start) + symbol + el.value.slice(end);
+  const newPos = start + symbol.length;
+  el.setSelectionRange(newPos, newPos);
+  el.focus();
+}
+
+/* ---------------------------------------------------------------------------
+   Notation self-check (dev safety net, invisible to the student).
+   Geometry notation has a precise 4-way distinction that's easy to blur when
+   templates get edited later: ∠X (an angle, an object) only ever pairs with
+   ≅; m∠X (its measure, a number) only ever pairs with =. Same idea for
+   segments, though segments legitimately use "=" for lengths OR "≅" for the
+   segments-as-objects, so we only flag the genuinely-impossible angle cases.
+   This scans every generated problem's text and warns in the console (never
+   shown to the student) if a future edit ever reintroduces the mix-up.
+   --------------------------------------------------------------------------- */
+/* ---------------------------------------------------------------------------
+   Color-code notation in revealed answers: blue for "measure of angle" (m∠)
+   and "equal" (=) — these pair up, since measures are numbers compared with
+   equals; green for "angle" (∠) and "congruent" (≅) — these pair up too,
+   since congruence relates the angle/segment objects themselves. Only text
+   content gets touched (never inside a tag like class="proof-table"), so
+   this is safe to run on any modelHtml.
+   --------------------------------------------------------------------------- */
+function colorizeNotation(html){
+  if (!html) return html;
+  return html.replace(/<[^>]*>|[^<]+/g, (segment) => {
+    if (segment.startsWith('<')) return segment;
+    return segment.replace(/m&ang;|&ang;|&cong;|=/g, (sym) => {
+      if (sym === 'm&ang;') return '<span class="notation-blue">m&ang;</span>';
+      if (sym === '&ang;') return '<span class="notation-green">&ang;</span>';
+      if (sym === '&cong;') return '<span class="notation-green">&cong;</span>';
+      if (sym === '=') return '<span class="notation-blue">=</span>';
+      return sym;
+    });
+  });
+}
+
+function auditNotation(problems){
+  const issues = [];
+  function scan(text, where){
+    if (!text) return;
+    for (let i = 0; i < text.length; i++){
+      if (text.startsWith('&ang;', i)){
+        const precededByM = text[i-1] === 'm';
+        let j = i + 5;
+        // skip over one or more ${...} template-expansion results or plain label chars
+        while (j < text.length && /[A-Za-z0-9]/.test(text[j])) j++;
+        const rest = text.slice(j).replace(/^\s+/, '');
+        if (!precededByM && rest.startsWith('=') && !rest.startsWith('==')){
+          issues.push(where + ': "∠" (object) used with "=" — should be "m∠" or "≅"');
+        }
+        if (precededByM && rest.startsWith('&cong;')){
+          issues.push(where + ': "m∠" (measure) used with "≅" — should be "="');
+        }
+      }
+    }
+  }
+  problems.forEach(p => {
+    scan(p.prompt, 'Problem ' + p.number + ' prompt');
+    scan(p.modelHtml, 'Problem ' + p.number + ' model answer');
+    if (p.options) p.options.forEach((o, i) => scan(o, 'Problem ' + p.number + ' option ' + i));
+  });
+  if (issues.length){
+    console.warn('[notation self-check] Found ' + issues.length + ' issue(s):');
+    issues.forEach(i => console.warn('  - ' + i));
+  }
+}
+
+function render(problems){
+  auditNotation(problems);
+  const container = document.getElementById('test');
+  container.innerHTML = problems.map(p => {
+    if (p.type === 'mc'){
+      const optionsHtml = p.options.map((opt, i) => `
+        <button class="option-btn" data-idx="${i}" data-correct="${i === p.correctIndex}">${opt}</button>
+      `).join('');
+      return `
+        <div class="card problem">
+          <span class="problem-num">Problem ${p.number}</span>
+          <p class="problem-prompt">${p.prompt}</p>
+          <div class="options">${optionsHtml}</div>
+          <p class="feedback" id="feedback-${p.number}"></p>
+        </div>
+      `;
+    }
+    return `
+    <div class="card problem">
+      <span class="problem-num">Problem ${p.number}</span>
+      <p class="problem-prompt">${p.prompt}</p>
+      ${p.inputsHtml}
+      <div class="action-row">
+        <button class="btn reveal-btn" data-idx="${p.number}">Show answer</button>
+      </div>
+      <div class="model-answer" id="model-${p.number}">
+        <p class="ma-tag">Model answer</p>
+        ${colorizeNotation(p.modelHtml)}
+      </div>
+    </div>
+  `;
+  }).join('');
+
+  container.querySelectorAll('.reveal-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = btn.getAttribute('data-idx');
+      const box = document.getElementById('model-' + idx);
+      const showing = box.classList.toggle('show');
+      btn.textContent = showing ? 'Hide answer' : 'Show answer';
+    });
+  });
+
+  problems.filter(p => p.type === 'mc').forEach(p => {
+    const card = container.querySelectorAll('.problem')[p.number - 1];
+    const buttons = card.querySelectorAll('.option-btn');
+    const feedback = document.getElementById('feedback-' + p.number);
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const isCorrect = btn.getAttribute('data-correct') === 'true';
+        buttons.forEach(b => { b.disabled = true; });
+        if (isCorrect){
+          btn.classList.add('correct');
+          feedback.textContent = 'Right — reason: ' + p.reasonText + '.';
+          feedback.className = 'feedback show good';
+        } else {
+          btn.classList.add('incorrect');
+          buttons[p.correctIndex].classList.add('correct');
+          feedback.textContent = 'The correct next step (' + p.reasonText + ') is highlighted above.';
+          feedback.className = 'feedback show bad';
+        }
+      });
+    });
+  });
+
+  container.querySelectorAll('.add-row-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const table = document.getElementById(btn.getAttribute('data-table'));
+      const nextNum = table.querySelectorAll('tr').length; // header row + N existing rows = next row number
+      table.insertAdjacentHTML('beforeend', proofRowHtml(nextNum));
+    });
+  });
+
+  container.querySelectorAll('.accent-key').forEach(btn => {
+    btn.addEventListener('click', () => insertSymbol(btn.getAttribute('data-symbol')));
+  });
+
+  lastFocusedInput = null;
+  document.getElementById('testMeta').textContent =
+    'New set of ' + problems.length + ' problems — generated just now.';
+}
+
+let allShown = false;
+function toggleAll(){
+  allShown = !allShown;
+  document.querySelectorAll('.model-answer').forEach(el => el.classList.toggle('show', allShown));
+  document.querySelectorAll('.reveal-btn').forEach(b => b.textContent = allShown ? 'Hide answer' : 'Show answer');
+  document.getElementById('toggleAllBtn').textContent = allShown ? 'Hide all answers' : 'Show all answers';
+}
+
+function newTest(){
+  allShown = false;
+  document.getElementById('toggleAllBtn').textContent = 'Show all answers';
+  render(generateTest());
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('newTestBtn').addEventListener('click', newTest);
+document.getElementById('newTestBtn2').addEventListener('click', newTest);
+document.getElementById('toggleAllBtn').addEventListener('click', toggleAll);
+document.getElementById('printBtn').addEventListener('click', () => window.print());
+
+// Build a fresh practice test the moment the tool is opened.
+render(generateTest());
+</script>
+</body>
+</html>

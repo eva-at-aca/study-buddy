@@ -109,6 +109,22 @@ window.STUDY_SITE = {
           note: "Generates a brand-new randomized practice test every time it's opened — conditional statements, two-column proofs, inductive reasoning, properties of equality, and angle relationships. Matches the style of the Ch. 2 Review."
         }
       ]
+    },
+
+    {
+      id: "art",
+      name: "Art",
+      blurb: "Elements, Principles & Composition for the final.",
+      accent: "#d9534f",
+      tools: [
+        {
+          title: "Art Final - Module 1",
+          topic: "Elements, Principles & Composition",
+          file: "tools/art/module1.html",
+          date: "2026-11-29",
+          note: "118 flashcards covering all 7 Elements of Art, 8 Principles of Design, and Composition Techniques. All content from course materials is included."
+        }
+      ]
     }
   ]
 };
