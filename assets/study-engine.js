@@ -24,7 +24,8 @@ window.StudyEngine = (function(){
   function mount(cfg){
     // ---- Validate against the standard (fail loud in console, not silently) ----
     var hasTracks = !!(cfg && cfg.tracks && cfg.tracks.length);
-    if(!cfg || (!hasTracks && (!cfg.sections || !cfg.sections.length))){ console.error("StudyEngine: no sections or tracks"); return; }
+    var hasModules = !!(cfg && cfg.modules && cfg.modules.length);
+    if(!cfg || (!hasTracks && !hasModules && (!cfg.sections || !cfg.sections.length))){ console.error("StudyEngine: no sections or tracks"); return; }
     var modes = (cfg.modes && cfg.modes.length) ? cfg.modes.slice() : ["flash"];
     var storageKey = cfg.storageKey || "tool";
     var accent = cfg.accent || "#c9a227";
@@ -50,10 +51,20 @@ window.StudyEngine = (function(){
       trackId = TRACKS[0].id;
       // groups/modes are resolved per current track (see refreshTrack)
     } else {
-      SECTIONS = cfg.sections.slice();
-      CHOICES = SECTIONS.slice();
-      if(SECTIONS.length > 1){
-        CHOICES.push({ id:"all", name:(cfg.allName || "Everything"), cards: SECTIONS.reduce(function(a,s){ return a.concat(s.cards); }, []) });
+      if(hasModules){
+        // Multi-module: each module is its own labeled row of topic chips (cfg.modules = [{label, allName?, sections:[{id,name,cards}]}])
+        SECTIONS = []; CHOICES = [];
+        cfg.modules.forEach(function(m, mi){
+          var own = [];
+          m.sections.forEach(function(sec){ var c = { id:"m"+mi+"-"+sec.id, name:sec.name, cards:sec.cards, mod:mi }; SECTIONS.push(c); CHOICES.push(c); own.push(c); });
+          if(own.length > 1){ CHOICES.push({ id:"m"+mi+"-all", name:(m.allName || "All"), cards: own.reduce(function(a,c){ return a.concat(c.cards); }, []), mod:mi }); }
+        });
+      } else {
+        SECTIONS = cfg.sections.slice();
+        CHOICES = SECTIONS.slice();
+        if(SECTIONS.length > 1){
+          CHOICES.push({ id:"all", name:(cfg.allName || "Everything"), cards: SECTIONS.reduce(function(a,s){ return a.concat(s.cards); }, []) });
+        }
       }
     }
 
@@ -89,7 +100,7 @@ window.StudyEngine = (function(){
       '</header>'+
       '<div class="card" id="controlsCard">'+
         '<div class="controls-head">'+
-          '<p class="section-label" style="margin:0;">'+(USE_TRACKS?'Practice, group &amp; mode':(CHOICES.length>1?((cfg.groupLabel&&modes.length<2)?'Topic':'Section &amp; mode'):'Mode'))+'</p>'+
+          '<p class="section-label" style="margin:0;">'+(USE_TRACKS?'Practice, group &amp; mode':(CHOICES.length>1?(((cfg.groupLabel||hasModules)&&modes.length<2)?(hasModules?'Module &amp; topic':'Topic'):'Section &amp; mode'):'Mode'))+'</p>'+
           '<div class="controls-head-actions">'+
             '<button class="link-btn" id="viewResultsBtn">View results</button>'+
             '<button class="link-btn" id="controlsToggle" style="display:none;">Change</button>'+
@@ -98,7 +109,7 @@ window.StudyEngine = (function(){
         '<div id="controlsBody">'+
           (USE_TRACKS ? '<p class="section-label controls-sub">Practice</p><div class="chip-row" id="trackRow"></div>' : '')+
           (USE_TRACKS ? '<p class="section-label controls-sub" id="groupHeading">Group</p><div class="chip-row" id="sectionRow"></div>'
-                      : ((CHOICES.length>1) ? (cfg.groupLabel ? '<div class="group-row"><span class="group-label">'+esc(cfg.groupLabel)+'</span><div class="chip-row" id="sectionRow"></div></div>' : '<p class="section-label controls-sub">Section</p><div class="chip-row" id="sectionRow"></div>') : ''))+
+                      : ((CHOICES.length>1) ? (hasModules ? '<div id="sectionRow"></div>' : cfg.groupLabel ? '<div class="group-row"><span class="group-label">'+esc(cfg.groupLabel)+'</span><div class="chip-row" id="sectionRow"></div></div>' : '<p class="section-label controls-sub">Section</p><div class="chip-row" id="sectionRow"></div>') : ''))+
           (USE_TRACKS ? '<p class="section-label controls-sub" id="modeHeading">Mode</p><div class="chip-row" id="modeRow"></div>'
                       : ((modes.length>1) ? '<p class="section-label controls-sub">Mode</p><div class="chip-row" id="modeRow"></div>' : ''))+
         '</div>'+
@@ -164,7 +175,15 @@ window.StudyEngine = (function(){
       refreshTrack(false,false);
       rebuildTrackChips();
     } else {
-      if(CHOICES.length>1){
+      if(hasModules){
+        cfg.modules.forEach(function(m, mi){
+          var rowEl=document.createElement("div"); rowEl.className="group-row";
+          var lab=document.createElement("span"); lab.className="group-label"; lab.textContent=m.label;
+          var chips=document.createElement("div"); chips.className="chip-row";
+          rowEl.appendChild(lab); rowEl.appendChild(chips); elSectionRow.appendChild(rowEl);
+          CHOICES.filter(function(c){ return c.mod===mi; }).forEach(function(s){ makeChip(chips, s.id, s.name, function(){ sectionId=s.id; startRun(); }); });
+        });
+      } else if(CHOICES.length>1){
         CHOICES.forEach(function(s){ makeChip(elSectionRow, s.id, s.name, function(){ sectionId=s.id; startRun(); }); });
       }
       if(modes.length>1){
@@ -174,7 +193,7 @@ window.StudyEngine = (function(){
 
     function renderChips(){
       if(USE_TRACKS && elTrackRow) [].forEach.call(elTrackRow.children,function(c){ c.classList.toggle("active",c.dataset.id===String(trackId)); });
-      if(elSectionRow) [].forEach.call(elSectionRow.children,function(c){ c.classList.toggle("active",c.dataset.id===String(USE_TRACKS?groupId:sectionId)); });
+      if(elSectionRow) [].forEach.call(elSectionRow.querySelectorAll(".chip"),function(c){ c.classList.toggle("active",c.dataset.id===String(USE_TRACKS?groupId:sectionId)); });
       if(elModeRow) [].forEach.call(elModeRow.children,function(c){ c.classList.toggle("active",c.dataset.id===String(mode)); });
     }
 
@@ -185,7 +204,7 @@ window.StudyEngine = (function(){
     function cards(){ return choice().cards; }
     function sectionLabel(id){
       if(USE_TRACKS){ var g=trackGroups().filter(function(x){ return x.id===id; })[0]; return g?g.name:id; }
-      var s=CHOICES.filter(function(x){ return x.id===id; })[0]; return s?((cfg.groupLabel?cfg.groupLabel.replace(/:\s*$/,'')+': ':'')+s.name):id;
+      var s=CHOICES.filter(function(x){ return x.id===id; })[0]; return s?(((s.mod!=null)?cfg.modules[s.mod].label.replace(/:\s*$/,'')+': ':(cfg.groupLabel?cfg.groupLabel.replace(/:\s*$/,'')+': ':''))+s.name):id;
     }
     function trackLabel(id){ var t=TRACKS.filter(function(x){ return x.id===id; })[0]; return t?t.name:id; }
 
