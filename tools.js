@@ -118,11 +118,11 @@ window.STUDY_SITE = {
       accent: "#d9534f",
       tools: [
         {
-          title: "Art Final - Module 1",
-          topic: "Elements, Principles & Composition",
+          title: "Art Final (1st Semester)",
+          topic: "Module 1: Elements, Principles & Composition",
           file: "tools/art/module1.html",
-          date: "2026-11-29",
-          note: "118 flashcards covering all 7 Elements of Art, 8 Principles of Design, and Composition Techniques. All content from course materials is included."
+          date: "2026-11-30",
+          note: "96 flashcards organized by topic: Elements of Art (38), Principles of Design (20), Composition Techniques (38), plus Review section. All content from course materials is included."
         }
       ]
     }
