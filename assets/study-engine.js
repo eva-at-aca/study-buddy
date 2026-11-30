@@ -53,7 +53,7 @@ window.StudyEngine = (function(){
       SECTIONS = cfg.sections.slice();
       CHOICES = SECTIONS.slice();
       if(SECTIONS.length > 1){
-        CHOICES.push({ id:"all", name:"Everything", cards: SECTIONS.reduce(function(a,s){ return a.concat(s.cards); }, []) });
+        CHOICES.push({ id:"all", name:(cfg.allName || "Everything"), cards: SECTIONS.reduce(function(a,s){ return a.concat(s.cards); }, []) });
       }
     }
 

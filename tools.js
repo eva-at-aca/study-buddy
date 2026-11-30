@@ -122,7 +122,7 @@ window.STUDY_SITE = {
           topic: "Module 1: Elements, Principles & Composition",
           file: "tools/art/module1.html",
           date: "2026-11-30",
-          note: "96 flashcards organized by topic: Elements of Art (38), Principles of Design (20), Composition Techniques (38), plus Review section. All content from course materials is included."
+          note: "96 flashcards organized by topic: Elements of Art (38), Principles of Design (20), Composition Techniques (38). All content from course materials is included."
         }
       ]
     }
