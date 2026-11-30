@@ -123,6 +123,20 @@ window.STUDY_SITE = {
           file: "tools/art/module2.html",
           date: "2026-11-30",
           note: "96 flashcards organized by topic: Elements of Art (38), Principles of Design (20), Composition Techniques (38). All content from course materials is included."
+        },
+        {
+          title: "Art Final (1st Semester)",
+          topic: "Module 4: Cross-Contour & Shading Basic Forms",
+          file: "tools/art/module4.html",
+          date: "2026-11-30",
+          note: "125 flashcards: contour & cross-contour, drawing the basic forms, graphite shading, light & shadow on forms, tempera painting, and assignment materials."
+        },
+        {
+          title: "Art Final (1st Semester)",
+          topic: "Module 5: Clay, Slip, Wedging, Underglaze & Glaze",
+          file: "tools/art/module5.html",
+          date: "2026-11-30",
+          note: "145 flashcards: slip and clay care, recycling clay, wedging, color schemes, underglaze techniques, and glaze and finishing."
         }
       ]
     }
