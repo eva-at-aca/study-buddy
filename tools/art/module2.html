@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Art Final (1st Semester)</title>
+<link rel="stylesheet" href="../../assets/study.css">
+<style>
+  :root { --accent: #d9534f; }
+</style>
+</head>
+<body>
+  <main class="page" id="app"></main>
+  <script src="../../assets/study-engine.js"></script>
+  <script>
+    StudyEngine.mount({
+      title: "Art Final (1st Semester)",
+      subtitle: "Flashcards · Elements, Principles & Composition",
+      eyebrow: "Art · Module 2",
+      accent: "#d9534f",
+      storageKey: "art-module2",
+      allName: "Module 2: Everything",
+      modes: ["flash"],
+      
+      sections: [
+        {
+          id: "elements",
+          name: "Module 2: Elements of Art",
+          cards: [
+            { q: "Define LINE (Element of Art)", a: "A mark made by moving a point through space; has greater length than width; all lines are one-dimensional. Can be straight, curved, broken, zigzag, wavy, or spiral." },
+            { q: "What are the QUALITIES of line?", a: "Rough, smooth, thick, thin" },
+            { q: "What are the CHARACTERISTICS of line?", a: "Lines can be active or static, aggressive or passive, sensual or mechanical. They can indicate directions, define boundaries of shapes and spaces, imply volumes or solid masses, and suggest motion or emotion." },
+            { q: "Name the LINE VARIATIONS", a: "Actual line, implied line, contour line (line created by edge), vertical line (alert attention/monumentality/portrait), horizontal line (rest/repose/landscape), diagonal line (action/motion), jagged line, dancing line, curving line, hard line, soft line, ragged/irregular line, line of sight, expressive line" },
+            { q: "Define SHAPE (Element of Art)", a: "Created when line(s) touch at their endpoints, enclosing space. All shapes are two-dimensional with height and width only." },
+            { q: "What are the TWO TYPES of shape?", a: "Freeform (organic) shapes and geometric shapes (square, triangle, hexagon, etc.)" },
+            { q: "Define FORM (Element of Art)", a: "Created by the movement of a shape through space, creating a third dimension (height, width, and depth). The illusion of form can also be achieved by the use of value." },
+            { q: "What are the TWO TYPES of form?", a: "Freeform (organic) forms and geometric forms (cube, tetrahedron, hexahedron, etc.)" },
+            { q: "Define VALUE (Element of Art)", a: "The relative darkness or lightness of a color. Applied through shading to render a form (make a shape look 3D). Used to create shadows and highlights." },
+            { q: "Explain the relationship between VALUE and appearance", a: "High values are light; low values are dark. Value creates contrast in artwork." },
+            { q: "Name THREE WAYS to add value in artwork", a: "Cross-hatching (irregular parallel lines crossing diagonally; closer together = darker), stippling (dots placed close together for dark values, farther apart for light values), soft shading (soft gradual movements from one value to the next using full value range)" },
+            { q: "What is a LIGHT SOURCE in artwork?", a: "The place where the light is coming from; the darkest areas are always on the opposite side of the light." },
+            { q: "What is a FULL VALUE RANGE?", a: "Very light areas, middle tones, and very dark areas; essential for a successful drawing and way of giving contrast." },
+            { q: "Define COLOR (Element of Art)", a: "The most significant element in painting; can evoke mood or symbolic meaning. Colors can be described as warm or cool." },
+            { q: "Name the THREE PROPERTIES of COLOR", a: "Hue (color appearance), Value (lightness/darkness), Chroma (purity or saturation of a color)" },
+            { q: "What are the THREE PRIMARY COLORS?", a: "Red, yellow, and blue. They cannot be mixed to be made, and theoretically make all other colors on the color wheel." },
+            { q: "Define SECONDARY COLORS", a: "Made by mixing 2 primary colors together. Red + Yellow = Orange; Red + Blue = Violet; Yellow + Blue = Green" },
+            { q: "Define INTERMEDIATE (or TERTIARY) COLORS", a: "Made by mixing a primary and secondary color together. Examples: Red-Orange, Yellow-Green, Blue-Green, Red-Violet, Yellow-Orange, Blue-Violet" },
+            { q: "Define ANALOGOUS color scheme", a: "Also called a related color scheme; 3-4 colors that are 'next-door-neighbors' to each other on the color wheel" },
+            { q: "Define COMPLEMENTARY color scheme", a: "2 colors that are directly opposite each other (across the center) on the color wheel" },
+            { q: "Define SPLIT-COMPLEMENTARY color scheme", a: "A complementary color and the two colors on either side of its complement" },
+            { q: "Define TRIADIC color scheme", a: "3 colors that are equally spaced apart on the color wheel" },
+            { q: "Define MONOCHROMATIC color scheme", a: "Uses only one color plus its tints and shades. A tint is a color + white; a shade is a color + black." },
+            { q: "Explain WARM COLORS", a: "Colors with reds, yellows, and oranges. Warm colors seem to advance (come forward) in artwork." },
+            { q: "Explain COOL COLORS", a: "Colors with blues, greens, and violets. Cool colors seem to recede (go back) in artwork." },
+            { q: "Name psychological/physiological effects of COLOR", a: "Red and yellow induce hunger; blue suppresses appetite; pinks make us physically weaker. Colors can convey emotions ('feeling blue,' 'green with envy,' 'yellow-bellied')" },
+            { q: "Define TEXTURE (Element of Art)", a: "The way the surface of an object actually feels (or how it looks like it feels). Range from smooth and reflective to soft and fuzzy to hard and rough." },
+            { q: "What are the TWO TYPES of texture?", a: "Tactile (real/actual) texture and implied texture" },
+            { q: "Define TACTILE or REAL TEXTURE", a: "The way the surface of an object actually feels that you could physically touch. Examples: sandpaper, cotton balls, tree bark, puppy fur" },
+            { q: "Define IMPLIED TEXTURE", a: "The way the surface looks like it feels but cannot actually be felt (used in drawing and painting). May look rough, fuzzy, gritty, or scruffy." },
+            { q: "Define SPACE (Element of Art)", a: "The basic division into Foreground (lower 1/3), Middle Ground (middle 1/3), and Background (upper 1/3) of the picture plane. Can be shallow or deep." },
+            { q: "Explain POSITIVE SPACE", a: "The actual object(s) within the artwork." },
+            { q: "Explain NEGATIVE SPACE", a: "The area in and around the objects; the 'background' that contributes to the artwork. You cannot have positive space without negative space." },
+            { q: "Explain SHALLOW SPACE", a: "When objects are very close to the viewer or subject matter does not appear to go deep into the distance." },
+            { q: "Explain DEEP SPACE", a: "Shows objects up close and also shows objects far away; conveys a greater sense of depth and distance." },
+            { q: "Define PERSPECTIVE (in space)", a: "When the artist uses a vanishing point on the horizon to create a sense of deep space by showing objects getting progressively smaller as they get closer to the vanishing point." },
+            { q: "What is ONE POINT PERSPECTIVE?", a: "A perspective technique where lines converge to a single vanishing point on the horizon." },
+            { q: "Name methods of creating space in artwork", a: "Overlapping images, proportion of objects (closer objects appear larger than farther objects), linear perspective, light and color, shading (implies light source), cool colors recede, warm colors advance" }
+          ]
+        },
+        {
+          id: "principles",
+          name: "Module 2: Principles of Design",
+          cards: [
+            { q: "Define BALANCE (Principle of Design)", a: "The principle referring to how images, lines, or other pictorial elements are arranged. A balanced composition moves the eye over the composition in a pleasing way." },
+            { q: "Define SYMMETRICAL BALANCE", a: "Where art elements in a composition are balanced in a mirror-like fashion (not necessarily exact, but close)." },
+            { q: "Define ASYMMETRICAL BALANCE", a: "Where equilibrium is achieved by the balance of differences in art elements within a composition." },
+            { q: "Define RADIAL BALANCE", a: "Like the spokes on a wheel, a snowflake, or a gothic rosette stained glass window; equally proportioned pictorial elements revolve around a central point." },
+            { q: "Define CONTRAST (Principle of Design)", a: "A design principle that emphasizes differences between art elements. Measured by differences such as large vs. small, thick vs. thin, light vs. dark, rough vs. smooth. Can highlight distinctions and direct viewer attention to focal points." },
+            { q: "Define EMPHASIS (Principle of Design)", a: "Also called focal point; concerned with dominance, the development of a main idea or center of interest. An emphasized area is usually the focal point." },
+            { q: "How can EMPHASIS be created?", a: "Through contrast (light against dark, warm against cool, hard edges against soft background), differences in texture, differences in scale, or by making an area visually stand out from surroundings." },
+            { q: "Define PROPORTION (Principle of Design)", a: "The principle referring to the relative size of one element when compared to another. Important when drawing or painting realistically; incorrect proportions make images look less realistic or abstract." },
+            { q: "How can PROPORTION be manipulated?", a: "By exaggerating proportions to emphasize meaning or an element within the scene, the artist can make a subject seem strong, weak, funny, mysterious, etc." },
+            { q: "Define SCALE (Principle of Design)", a: "The relationship of parts of an image to the image as a whole; deals with the measurable size of an object. Scaling of design motifs can create a sense of space and depth." },
+            { q: "Define PATTERN (Principle of Design)", a: "Repetition of an element of art (shapes, lines, or colors) to achieve decoration or ornamentation. Uses a motif." },
+            { q: "What is a MOTIF?", a: "A recurring element (shape, color, pattern, or figure) that unifies a work of art and can be repeated many times or only once. Helps create consistency and coherence in a design." },
+            { q: "What is the difference between REAL and IMPLIED PATTERN?", a: "Real/actual pattern: the motif is identical each time (e.g., polka dots). Implied pattern: the repeating element varies (e.g., zebra stripes are not identical, so they form an implied pattern)." },
+            { q: "Define RHYTHM (Principle of Design)", a: "Created with the repetition of design motifs or pictorial elements in a work. When motifs or elements are repeated, alternated, or arranged, the intervals or overlaps create rhythm and a sense of movement." },
+            { q: "Name the TYPES of rhythm", a: "Random, regular, alternating, flowing, and progressive" },
+            { q: "Define MOVEMENT (Principle of Design)", a: "The suggestion or illusion of motion in a painting, sculpture, or design. Can refer to physical movement or visual movement (the path the viewer's eye takes through the picture plane)." },
+            { q: "How is MOVEMENT created in artwork?", a: "Through lines, edges, shapes, and colors that guide the viewer's eye; circles going diagonally can show direction; implied motion through object placement." },
+            { q: "Define UNITY (Principle of Design)", a: "Keeping your design in a sort of wholeness or oneness in which all sections of the design are integrated." },
+            { q: "Define VARIETY (Principle of Design)", a: "Having a certain amount of variation in pictorial elements creates visual interest. Too much variation creates a lack of unity, so unity and variety must work in accord." },
+            { q: "Define HARMONY (Principle of Design)", a: "Achieved when unity and variety are effectively combined together." }
+          ]
+        },
+        {
+          id: "composition",
+          name: "Module 2: Composition Techniques",
+          cards: [
+            { q: "Define the RULE OF THIRDS", a: "A compositional technique that divides the picture plane into 3 equal columns and 3 equal rows. Try placing subjects or areas of interest near the grid lines or their intersections (e.g., place horizon near a horizontal grid line)." },
+            { q: "Define the GOLDEN SECTION (or GOLDEN RATIO)", a: "Compares two lengths in the proportion 1 to about 1.618 (the Greek letter phi, φ). An alternative placement guide to the rule of thirds with lines placed about 38.2% of the way in from each edge." },
+            { q: "Explain the PHI GRID", a: "Places grid lines about 38.2% of the way in from each edge. The middle row and column are narrower than the outer ones. Use the lines and intersections to explore where to place subjects." },
+            { q: "What is a GOLDEN RECTANGLE?", a: "A rectangle whose long side is about 1.618 times its short side. Removing a square from a golden rectangle leaves a smaller golden rectangle; the pattern can continue." },
+            { q: "Define RABATMENT", a: "The perfect square found inside any rectangle (the rabatment's sides equal the short side of the rectangle). Positioning the most important subjects near the edges of this square helps create a unified and balanced composition." },
+            { q: "Explain the difference between RABATMENTS in horizontal vs. vertical rectangles", a: "Horizontal rectangles have a right rabatment and a left rabatment. Vertical rectangles have an upper and lower rabatment." },
+            { q: "Define the RULE OF ODDS", a: "A compositional guideline suggesting using an odd number of main subjects (such as 3 or 5) to create an engaging arrangement. Encourages the eye to move among subjects rather than divide them into pairs." },
+            { q: "Is the RULE OF ODDS mandatory?", a: "No, it is a guideline to explore, not a requirement. Even-numbered groups can also work well, especially when pairing, symmetry, or stability supports your idea." },
+            { q: "Define LEAD ROOM", a: "The open space in front of a subject that is looking, pointing, or moving in a particular direction. This space suggests room for the gaze or movement to continue." },
+            { q: "When should LEAD ROOM be used?", a: "When you want to leave open space in the direction a person is looking or in front of a runner to suggest movement. This space does not need to be white." },
+            { q: "When might LEAD ROOM be reduced?", a: "When a sense of tension or confinement supports your artistic idea." },
+            { q: "Define SIMPLIFICATION (compositional technique)", a: "Decreasing extraneous content to reduce clutter and help the viewer focus on primary objects and elements." },
+            { q: "Name methods of SIMPLIFICATION", a: "Using less detail toward edges of the picture, lighting (brighter areas draw the eye), lines, shapes, and color to emphasize main elements; reducing cluttered background detail." },
+            { q: "Define FIGURE-GROUND RELATIONSHIP", a: "Describes how a subject or shape relates to the space around it. Contrast can distinguish the figure from the background." },
+            { q: "Name methods to distinguish FIGURE from GROUND", a: "Light against dark, warm against cool, hard edges against soft background, differences in texture, differences in scale." },
+            { q: "Name general COMPOSITION GUIDELINES", a: "Consider a center of interest to guide attention; use lines, shapes, and contrasts to guide the viewer's eye; consider lead room; try placing horizon above or below center to emphasize sky or ground; use off-center subjects for asymmetrical balance; small high-contrast elements can attract as much attention as larger low-contrast elements." },
+            { q: "What is the difference between COMPOSITION for BALANCE vs. TENSION?", a: "Harmonious compositions create unity and balance; disrupting balance and traditional arrangements creates tension and challenges expectations. Choose compositional techniques that support what you want the work to communicate." },
+            { q: "Explain why COMPOSITION MATTERS", a: "Composition is how artists arrange pictorial elements on a picture plane to support their artistic goals. Good composition can evoke emotion, guide the viewer's eye, and communicate meaning effectively." },
+            { q: "What does COMPOSITIONAL UNITY mean?", a: "All elements work together to support the main idea or message. No single element competes unfairly with the focal point; variety is balanced with consistency." },
+            { q: "How do PLACEMENT and PROPORTION work together?", a: "Placement guides where the viewer looks; proportion determines the relative importance of objects. Together, they create hierarchy and emphasis in the composition." },
+            { q: "What role does CONTRAST play in COMPOSITION?", a: "Contrast draws attention, creates visual interest, and can direct the viewer's eye. It can emphasize a focal point or add dynamic energy to a static arrangement." },
+            { q: "Explain DEPTH in COMPOSITION", a: "Depth creates the illusion of distance and three-dimensionality on a flat surface. Techniques include overlapping, atmospheric perspective, linear perspective, and color temperature." },
+            { q: "What is VISUAL WEIGHT in COMPOSITION?", a: "Visual weight is the apparent heaviness or importance of an element based on color, size, texture, contrast, and position. Light objects can balance darker ones; small high-contrast elements can balance large low-contrast ones." },
+            { q: "How do EDGES and LINES guide COMPOSITION?", a: "Edges and lines can lead the viewer's eye through the artwork, create boundaries, establish direction, and organize the picture plane into meaningful areas." },
+            { q: "Explain NEGATIVE SPACE in COMPOSITION", a: "Negative space (empty areas) is as important as positive space (objects). It provides breathing room, emphasizes the focal point, and contributes to overall balance and harmony." },
+            { q: "What is the purpose of a FOCAL POINT?", a: "A focal point is the area of emphasis that first attracts and holds the viewer's attention. It supports the artist's intended message and prevents the eye from wandering aimlessly." },
+            { q: "How does REPETITION function in COMPOSITION?", a: "Repetition creates rhythm, unity, and coherence. It can establish patterns, suggest movement, and tie different parts of the composition together visually." },
+            { q: "Explain ASYMMETRICAL COMPOSITION", a: "Asymmetrical (informal) balance uses unequal elements that are visually balanced through placement, size, color, or texture. It tends to feel dynamic, interesting, and contemporary." },
+            { q: "Explain SYMMETRICAL COMPOSITION", a: "Symmetrical (formal) balance uses mirrored or equal elements on either side of an axis. It tends to feel stable, formal, peaceful, and harmonious." },
+            { q: "What is RADIAL COMPOSITION?", a: "Radial composition arranges elements around a central point, like spokes on a wheel. It creates movement, draws focus to the center, and suggests energy or circulation." },
+            { q: "How do COLOR and TONE affect COMPOSITION?", a: "Warm colors advance and attract attention; cool colors recede. Light tones advance; dark tones recede. These qualities affect spatial relationships and can create focal points or areas of emphasis." },
+            { q: "Explain DIRECTIONAL LINES in COMPOSITION", a: "Directional lines (horizontal, vertical, diagonal) guide the viewer's eye and convey emotion. Horizontal lines suggest calm; vertical lines suggest strength; diagonal lines suggest movement or tension." },
+            { q: "What is COMPOSITION BALANCE with MOVEMENT?", a: "Movement in composition guides the viewer's eye through the artwork in a planned path. Balance with movement means the arrangement is both stable and visually engaging." },
+            { q: "How do SCALE RELATIONSHIPS affect COMPOSITION?", a: "Scale compares sizes within an image. Exaggerating scale relationships can emphasize importance, create drama, or suggest spatial distance." },
+            { q: "Explain COMPOSITION FRAMING", a: "Framing involves using elements within the artwork to draw attention to the focal point, create depth, or define spatial boundaries. It guides the viewer toward important areas." },
+            { q: "What is OPEN vs. CLOSED COMPOSITION?", a: "Open composition suggests the scene extends beyond the frame edges; closed composition contains all action within the frame boundaries. Open feels expansive; closed feels intimate." },
+            { q: "How does FOREGROUND, MIDDLE GROUND, and BACKGROUND affect COMPOSITION?", a: "These three spatial zones organize the picture plane. Foreground (closest to viewer) attracts attention first; middle ground carries the main action; background provides context and depth. Layering these creates visual interest." },
+            { q: "What is ATMOSPHERIC PERSPECTIVE in COMPOSITION?", a: "Atmospheric perspective uses color and value to create depth. Objects farther away appear lighter, cooler, and less detailed. Foreground objects are darker, warmer, and more detailed. This mimics how atmosphere affects distant objects." }
+          ]
+        }
+      ]
+    });
+  </script>
+</body>
+</html>

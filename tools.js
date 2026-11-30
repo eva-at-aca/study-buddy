@@ -119,8 +119,8 @@ window.STUDY_SITE = {
       tools: [
         {
           title: "Art Final (1st Semester)",
-          topic: "Module 1: Elements, Principles & Composition",
-          file: "tools/art/module1.html",
+          topic: "Module 2: Elements, Principles & Composition",
+          file: "tools/art/module2.html",
           date: "2026-11-30",
           note: "96 flashcards organized by topic: Elements of Art (38), Principles of Design (20), Composition Techniques (38). All content from course materials is included."
         }
