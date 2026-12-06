@@ -957,5 +957,5 @@ window.StudyEngine = (function(){
     renderChips(); startRun();
   }
 
-  return { mount: mount };
+  return { mount: mount, version: 5 };
 })();

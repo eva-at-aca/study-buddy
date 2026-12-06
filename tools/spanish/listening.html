@@ -13,6 +13,9 @@
     /* Spanish Listening Practice.
        Each card:  q = the English meaning,  a = the Spanish phrase that gets spoken.
        To change the phrases, edit the lists below (keep the  { q: "...", a: "..." }  shape). */
+    if(!StudyEngine.version || StudyEngine.version < 5){
+      document.getElementById("app").innerHTML = '<div class="card"><p class="prompt">This tool needs updated files.</p><p class="sub">In GitHub, upload the newest <strong>assets/study-engine.js</strong> and <strong>assets/study.css</strong> (from the latest zip), wait a minute, then refresh this page (Cmd+Shift+R).</p></div>';
+    } else
     StudyEngine.mount({
       title: "Listening Practice",
       subtitle: "Hear a Spanish phrase, then show you understand it",

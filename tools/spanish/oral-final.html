@@ -15,6 +15,9 @@
        (the paper numbers 12 twice, so they appear here as 12a and 12b).
        Each card: q = the Spanish question (spoken aloud), n = its label, en = English,
        tips = what the answer must include, vocab = useful words, model = a sample answer. */
+    if(!StudyEngine.version || StudyEngine.version < 5){
+      document.getElementById("app").innerHTML = '<div class="card"><p class="prompt">This tool needs updated files.</p><p class="sub">In GitHub, upload the newest <strong>assets/study-engine.js</strong> and <strong>assets/study.css</strong> (from the latest zip), wait a minute, then refresh this page (Cmd+Shift+R).</p></div>';
+    } else
     StudyEngine.mount({
       title: "Spanish Final (1st Semester)",
       subtitle: "Oral exam practice \u00b7 hear it, answer out loud, or type what you hear",

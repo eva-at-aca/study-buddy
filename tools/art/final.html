@@ -13,6 +13,9 @@
     /* Art Final (1st Semester) - one tool, one row per module.
        To add a module later: copy a module block below, change its label
        ("Module 6:") and replace the cards. */
+    if(!StudyEngine.version || StudyEngine.version < 5){
+      document.getElementById("app").innerHTML = '<div class="card"><p class="prompt">This tool needs updated files.</p><p class="sub">In GitHub, upload the newest <strong>assets/study-engine.js</strong> and <strong>assets/study.css</strong> (from the latest zip), wait a minute, then refresh this page (Cmd+Shift+R).</p></div>';
+    } else
     StudyEngine.mount({
       title: "Art Final (1st Semester)",
       subtitle: "Flashcards · Choose a module and topic",
