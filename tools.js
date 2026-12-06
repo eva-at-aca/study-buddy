@@ -60,6 +60,7 @@ window.STUDY_SITE = {
           topic: "Listening",
           file: "tools/spanish/listening.html",
           date: "2026-11-30",
+          status: "done",
           note: "Hear Spanish phrases spoken aloud, then choose the English meaning or type what you hear. 56 phrases: greetings, everyday verbs, countries & capitals, classroom Spanish."
         },
         {
@@ -113,6 +114,7 @@ window.STUDY_SITE = {
           topic: "Basics of Geometry",
           file: "tools/geometry/ch1.html",
           date: "2026-09-15",
+          status: "done",
           note: "Generates a brand-new randomized practice test every time it's opened — points/lines/planes vocabulary, segment & angle addition postulates, midpoint & distance, coordinate geometry, and angle-pair algebra. Matches the style of the Ch. 1 Review and Quiz 1.3–1.6."
         },
         {
@@ -120,6 +122,7 @@ window.STUDY_SITE = {
           topic: "Reasoning and Proofs",
           file: "tools/geometry/ch2.html",
           date: "2026-09-15",
+          status: "done",
           note: "Generates a brand-new randomized practice test every time it's opened — conditional statements, two-column proofs, inductive reasoning, properties of equality, and angle relationships. Matches the style of the Ch. 2 Review."
         }
       ]
