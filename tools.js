@@ -54,6 +54,20 @@ window.STUDY_SITE = {
           date: "2026-09-02",
           status: "done",
           note: "Countries, capitals, nationalities, and map locations — three levels."
+        },
+        {
+          title: "Listening Practice",
+          topic: "Listening",
+          file: "tools/spanish/listening.html",
+          date: "2026-11-30",
+          note: "Hear Spanish phrases spoken aloud, then choose the English meaning or type what you hear. 56 phrases: greetings, everyday verbs, countries & capitals, classroom Spanish."
+        },
+        {
+          title: "Spanish Final (1st Semester)",
+          topic: "Oral Exam",
+          file: "tools/spanish/oral-final.html",
+          date: "2026-12-05",
+          note: "Practice for the oral final: hear each of the 23 exam questions in Spanish, answer out loud, then check what to include, useful words, and a sample answer."
         }
         // Add more Spanish tools here, e.g.:
         // { title: "Ser vs. Estar", topic: "Grammar", file: "tools/spanish/ser-estar.html", date: "2026-09-15", note: "When to use each." }

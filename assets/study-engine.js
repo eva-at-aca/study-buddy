@@ -18,7 +18,49 @@ window.StudyEngine = (function(){
   function shuffleArr(arr){ var a=arr.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
   function hasStore(){ return typeof window!=="undefined" && window.storage && typeof window.storage.get==="function"; }
 
-  var MODE_LABELS = { flash:"Flashcards", write:"Write-in", mc:"Multiple choice", conj:"Random Pronoun", conjtable:"All Pronouns", build:"Letter bank" };
+  var MODE_LABELS = { flash:"Flashcards", write:"Write-in", mc:"Multiple choice", listen:"Listen & choose", dictate:"Listen & type", oral:"Oral practice", conj:"Random Pronoun", conjtable:"All Pronouns", build:"Letter bank" };
+  function isScored(m){ return m==="mc" || m==="listen"; }   // scored as "n / total correct"
+  function stripAccents(t){ return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+  function normSpoken(t){ return String(t||"").toLowerCase().replace(/[\u00bf?\u00a1!.,;:"\u201c\u201d()]/g," ").replace(/\s+/g," ").trim(); }
+
+  // ---- Text-to-speech (Spanish) using the browser's built-in voices ----
+  var TTS = (function(){
+    var ok = (typeof window!=="undefined") && ("speechSynthesis" in window) && (typeof SpeechSynthesisUtterance!=="undefined");
+    var voices = [], listeners = [], KEY = "study-es-voice";
+    function load(){
+      if(!ok) return;
+      try{ voices = (window.speechSynthesis.getVoices()||[]).filter(function(v){ return /^es/i.test(String(v.lang).replace("_","-")); }); }catch(e){ voices=[]; }
+      listeners.forEach(function(f){ try{ f(); }catch(e){} });
+    }
+    if(ok){
+      load();
+      try{ window.speechSynthesis.addEventListener("voiceschanged", load); }catch(e){ try{ window.speechSynthesis.onvoiceschanged = load; }catch(_){} }
+    }
+    function saved(){ try{ return window.localStorage.getItem(KEY); }catch(e){ return null; } }
+    function save(n){ try{ window.localStorage.setItem(KEY,n); }catch(e){} }
+    function pick(){
+      if(!voices.length) return null;
+      var s=saved(); if(s){ for(var i=0;i<voices.length;i++){ if(voices[i].name===s) return voices[i]; } }
+      var prefs=["es-mx","es-us","es-419","es-es"];
+      for(var p=0;p<prefs.length;p++){ for(var j=0;j<voices.length;j++){ if(String(voices[j].lang).replace("_","-").toLowerCase()===prefs[p]) return voices[j]; } }
+      return voices[0];
+    }
+    function speak(text, slow, onend){
+      if(!ok) return false;
+      try{
+        window.speechSynthesis.cancel();
+        var u=new SpeechSynthesisUtterance(text);
+        var v=pick(); if(v){ u.voice=v; u.lang=v.lang; } else { u.lang="es-MX"; }
+        u.rate = slow ? 0.6 : 0.9;
+        if(onend) u.onend=onend;
+        window.speechSynthesis.speak(u);
+        return true;
+      }catch(e){ return false; }
+    }
+    function stop(){ if(ok){ try{ window.speechSynthesis.cancel(); }catch(e){} } }
+    return { ok:ok, speak:speak, stop:stop, voices:function(){ return voices; }, current:pick, choose:save, onChange:function(f){ listeners.push(f); } };
+  })();
+
   var DEFAULT_PRONOUNS = ["yo","tú","él/ella","nosotros","vosotros","ellos/ellas"];
 
   function mount(cfg){
@@ -238,7 +280,7 @@ window.StudyEngine = (function(){
       elStatProgress.textContent=""; elProgressFill.style.width="0%";
       elStatBest.textContent="";
       var best=await loadBest();
-      if(best!==null) elStatBest.textContent = (mode==="mc"?"Best: "+best+" / "+cards().length : "Best: "+best+" of "+cards().length+" known");
+      if(best!==null) elStatBest.textContent = (isScored(mode)?"Best: "+best+" / "+cards().length : "Best: "+best+" of "+cards().length+" known");
       renderStartScreen();
     }
     function renderStartScreen(){
@@ -259,9 +301,12 @@ window.StudyEngine = (function(){
     }
     function renderCurrent(){
       if(pos>=order.length) return renderSummary();
-      updateProgress(); answered=false;
+      updateProgress(); answered=false; TTS.stop();
       var card=cards()[order[pos]];
       if(mode==="flash") renderFlash(card);
+      else if(mode==="listen") renderListen(card);
+      else if(mode==="dictate") renderDictate(card);
+      else if(mode==="oral") renderOral(card);
       else if(mode==="mc") renderMC(card);
       else if(mode==="conj") renderConj(card);
       else if(mode==="conjtable") renderConjTable(card);
@@ -343,6 +388,131 @@ window.StudyEngine = (function(){
         };
       });
       document.getElementById("nextBtn").onclick=function(){ pos++; renderCurrent(); };
+    }
+
+    // ---- Listening (Spanish audio) ----
+    function audioControls(card, text){
+      var note="", say=(text!=null?text:card.a);
+      if(!TTS.ok) note='This device can\u2019t play audio, so the Spanish is shown here: <strong>'+esc(say)+'</strong>';
+      return '<div class="audio-row"><button class="btn btn-primary audio-btn" id="playBtn" type="button">\uD83D\uDD0A Play</button>'+
+             '<button class="btn btn-ghost audio-btn" id="slowBtn" type="button">\uD83D\uDC22 Slow</button></div>'+
+             '<div class="voice-row" id="voiceRow"></div><p class="audio-note" id="audioNote">'+note+'</p>';
+    }
+    function wireAudio(card, text){
+      var say=(text!=null?text:card.a);
+      var play=document.getElementById("playBtn"), slow=document.getElementById("slowBtn");
+      if(play) play.onclick=function(){ TTS.speak(say,false); };
+      if(slow) slow.onclick=function(){ TTS.speak(say,true); };
+      function fillVoices(){
+        var row=document.getElementById("voiceRow"); if(!row) return;
+        var vs=TTS.voices(), note=document.getElementById("audioNote");
+        if(!TTS.ok) return;
+        if(!vs.length){ row.innerHTML=""; if(note) note.innerHTML="No Spanish voice was found on this device yet, so the audio may not sound Spanish. If you can\u2019t hear it, add a Spanish voice in your device\u2019s speech settings."; return; }
+        if(note && note.textContent.indexOf("No Spanish voice")===0) note.textContent="";
+        if(vs.length<2){ row.innerHTML=""; return; }
+        var cur=TTS.current(), h='<label>Voice <select id="voiceSel">';
+        vs.forEach(function(v){ h+='<option value="'+esc(v.name)+'"'+(cur&&cur.name===v.name?" selected":"")+'>'+esc(v.name)+' ('+esc(v.lang)+')</option>'; });
+        row.innerHTML=h+'</select></label>';
+        var sel=document.getElementById("voiceSel");
+        sel.onchange=function(){ TTS.choose(sel.value); TTS.speak(say,false); };
+      }
+      fillVoices(); TTS.onChange(fillVoices);
+      // Try to start playing right away; browsers that block it just wait for the Play button.
+      setTimeout(function(){ if(!answered) TTS.speak(say,false); }, 300);
+    }
+
+    // Listen, then choose the English meaning
+    function renderListen(card){
+      var all=cards(), seen={}, pool=[]; seen[card.q]=1;
+      for(var i=0;i<all.length;i++){ if(!seen[all[i].q]){ seen[all[i].q]=1; pool.push(all[i].q); } }
+      var options=shuffleArr([card.q].concat(shuffleArr(pool).slice(0,3)));
+      var html='<p class="prompt-eyebrow">Listen, then choose what it means</p>'+audioControls(card)+'<div class="options" id="opts">';
+      options.forEach(function(opt,idx){ html+='<button class="option-btn" data-opt="'+idx+'">'+esc(opt)+'</button>'; });
+      html+='</div><div class="feedback" id="fb"></div><div id="heardNote"></div>'+
+        '<div class="action-row"><button class="btn btn-primary" id="nextBtn" disabled>Next &rsaquo;</button></div>';
+      elStudyArea.innerHTML=html; wireAudio(card);
+      var opts=document.getElementById("opts");
+      [].forEach.call(opts.children,function(btn){
+        btn.onclick=function(){
+          if(answered)return; answered=true;
+          var chosen=options[Number(btn.dataset.opt)]; var correct=(chosen===card.q);
+          [].forEach.call(opts.children,function(b){ b.disabled=true; if(options[Number(b.dataset.opt)]===card.q) b.classList.add("correct"); });
+          if(!correct){ btn.classList.add("incorrect"); missed.push(order[pos]); }
+          var fb=document.getElementById("fb"); fb.className="feedback show "+(correct?"good":"bad");
+          fb.innerHTML=correct?"Correct!":"Not quite \u2014 the highlighted answer is right.";
+          document.getElementById("heardNote").innerHTML='<div class="model-answer"><p class="ma-tag">You heard</p><p>'+esc(card.a)+'</p></div>';
+          document.getElementById("nextBtn").disabled=false; reviewed++; updateProgress();
+        };
+      });
+      document.getElementById("nextBtn").onclick=function(){ pos++; renderCurrent(); };
+    }
+
+    // Listen, then type the Spanish you hear (dictation)
+    function renderDictate(card){
+      elStudyArea.innerHTML=
+        '<p class="prompt-eyebrow">Listen, then type what you hear in Spanish</p>'+audioControls(card)+
+        '<textarea class="write-area" id="dictBox" rows="2" placeholder="Type what you hear..." autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>'+
+        accentRow("dictBox")+
+        '<div class="action-row"><button class="btn btn-primary" id="checkBtn" type="button">Check answer</button></div>'+
+        '<div id="revealArea"></div>';
+      var box=document.getElementById("dictBox"); wireAccents(elStudyArea, box); wireAudio(card);
+      document.getElementById("checkBtn").onclick=function(){
+        if(answered)return; answered=true; box.disabled=true; document.getElementById("checkBtn").disabled=true;
+        var blank=!box.value.trim();
+        var exact=!blank && normSpoken(box.value)===normSpoken(card.a);
+        var accentOnly=!blank && !exact && stripAccents(normSpoken(box.value))===stripAccents(normSpoken(card.a));
+        var autoCorrect=exact||accentOnly;
+        var subLine = blank ? "Nothing was typed." : exact ? "You heard it exactly." : accentOnly ? "Right words \u2014 just check the accent marks." : "That doesn\u2019t match what was said.";
+        function renderVerdict(isCorrect){
+          var banner='<div class="verdict '+(isCorrect?"correct":"wrong")+'"><p class="v-line">'+(isCorrect?"Marked correct":"Marked as missed")+'</p><p class="v-sub">'+subLine+' You can change this below.</p></div>';
+          var actions='<div class="verdict-actions"><p class="lead">'+(isCorrect?"Not right after all?":"Actually got it?")+'</p><div class="action-row">'+
+            (isCorrect?'<button class="btn btn-ghost" id="flipBtn">Change to missed</button>':'<button class="btn btn-ghost" id="flipBtn">Change to correct</button>')+
+            '<button class="btn btn-primary" id="acceptBtn">Accept &amp; continue &rsaquo;</button></div></div>';
+          document.getElementById("verdictWrap").innerHTML=banner+actions;
+          document.getElementById("flipBtn").onclick=function(){ renderVerdict(!isCorrect); };
+          document.getElementById("acceptBtn").onclick=function(){ if(!isCorrect) missed.push(order[pos]); reviewed++; pos++; renderCurrent(); };
+        }
+        document.getElementById("revealArea").innerHTML=
+          '<div class="model-answer"><p class="ma-tag">What was said</p><p>'+esc(card.a)+'</p><p class="sub" style="margin:6px 0 0;">'+esc(card.q)+'</p></div><div id="verdictWrap"></div>';
+        renderVerdict(autoCorrect);
+      };
+    }
+
+    // Oral exam practice: hear the Spanish question, answer out loud, then check the help + sample answer.
+    // Card fields: q (Spanish question, spoken), n (label), en (English), tips[], vocab[], model (Spanish sample), modelEn
+    var oralHideText = false;
+    function listHtml(items){ return '<ul class="oral-list">'+(items||[]).map(function(t){ return '<li>'+esc(t)+'</li>'; }).join("")+'</ul>'; }
+    function renderOral(card){
+      var html='<p class="prompt-eyebrow">'+esc(card.n||"Question")+' \u00b7 say your answer out loud</p>'+
+        '<p class="prompt oral-q" id="oralQ">'+esc(card.q)+'</p>'+
+        audioControls(card, card.q)+
+        '<label class="oral-toggle"><input type="checkbox" id="hideQ"'+(oralHideText?" checked":"")+'> Hide the written question (listening practice)</label>'+
+        '<div class="action-row"><button class="btn btn-primary" id="helpBtn" type="button">Show help &amp; sample answer</button></div>'+
+        '<div id="oralHelp" class="hidden"></div>';
+      elStudyArea.innerHTML=html; wireAudio(card, card.q);
+      var q=document.getElementById("oralQ"), hide=document.getElementById("hideQ");
+      function applyHide(){ q.style.visibility = (hide.checked && TTS.ok) ? "hidden" : "visible"; q.style.minHeight = "1.4em"; }
+      hide.onchange=function(){ oralHideText=hide.checked; applyHide(); }; applyHide();
+      document.getElementById("helpBtn").onclick=function(){
+        if(answered) return; answered=true; TTS.stop(); q.style.visibility="visible";
+        var h=document.getElementById("helpBtn"); h.disabled=true;
+        var help=document.getElementById("oralHelp"); help.classList.remove("hidden");
+        help.innerHTML=
+          '<div class="model-answer"><p class="ma-tag">In English</p><p>'+esc(card.en||"")+'</p></div>'+
+          (card.tips&&card.tips.length?'<div class="oral-block"><p class="ma-tag">Your answer should include</p>'+listHtml(card.tips)+'</div>':'')+
+          (card.vocab&&card.vocab.length?'<div class="oral-block"><p class="ma-tag">Useful words</p>'+listHtml(card.vocab)+'</div>':'')+
+          (card.model?'<div class="oral-block"><p class="ma-tag">Sample answer (yours will be different)</p><p class="oral-model">'+esc(card.model)+'</p>'+
+            (card.modelEn?'<p class="sub" style="margin:0 0 8px;">'+esc(card.modelEn)+'</p>':'')+
+            '<div class="audio-row"><button class="btn btn-ghost audio-btn" id="playModelBtn" type="button">\uD83D\uDD0A Hear sample</button><button class="btn btn-ghost audio-btn" id="slowModelBtn" type="button">\uD83D\uDC22 Slow</button></div></div>':'')+
+          '<p class="lead" style="margin:12px 0 6px;">How did your answer go?</p>'+
+          '<div class="action-row"><button class="btn btn-ghost" id="againBtn" type="button">Study again later</button><button class="btn btn-primary" id="gotBtn" type="button">Got it &rsaquo;</button></div>';
+        var pm=document.getElementById("playModelBtn"), sm=document.getElementById("slowModelBtn");
+        if(pm) pm.onclick=function(){ TTS.speak(card.model,false); };
+        if(sm) sm.onclick=function(){ TTS.speak(card.model,true); };
+        document.getElementById("gotBtn").onclick=function(){ TTS.stop(); reviewed++; pos++; renderCurrent(); };
+        document.getElementById("againBtn").onclick=function(){ TTS.stop(); missed.push(order[pos]); reviewed++; pos++; renderCurrent(); };
+        updateProgress();
+      };
     }
 
     // ---- Write-in (auto-grade + accept/override) ----
@@ -660,7 +830,7 @@ window.StudyEngine = (function(){
       await saveBest(score);
       await appendHistory({ t:Date.now(), section:scopeId(), sectionLabel:(USE_TRACKS?(trackLabel(trackId)+" · "+sectionLabel(groupId)):sectionLabel(sectionId)), mode:mode, total:total, score:score, missed:uniq(missed).map(function(i){ return cards()[i].q; }) });
       var best=await loadBest();
-      elStatBest.textContent=(mode==="mc"?"Best: "+best+" / "+total:"Best: "+best+" of "+total+" known");
+      elStatBest.textContent=(isScored(mode)?"Best: "+best+" / "+total:"Best: "+best+" of "+total+" known");
 
       var reviewHtml, um=uniq(missed);
       if(um.length){
@@ -677,8 +847,8 @@ window.StudyEngine = (function(){
         reviewHtml='<p class="review-perfect">Perfect — you knew them all! 🎉</p>';
       }
       elStudyArea.innerHTML=
-        '<div class="summary"><p class="big">'+(mode==="mc"?(score+" / "+total):"Nice work!")+'</p>'+
-        '<p>'+(mode==="mc"?"correct":(score+" of "+total+" known"))+'</p>'+reviewHtml+
+        '<div class="summary"><p class="big">'+(isScored(mode)?(score+" / "+total):"Nice work!")+'</p>'+
+        '<p>'+(isScored(mode)?"correct":(score+" of "+total+" known"))+'</p>'+reviewHtml+
         '<div class="action-row" style="justify-content:center"><button class="btn btn-primary" id="restartBtn">Go again</button></div></div>';
       document.getElementById("restartBtn").onclick=startRun;
     }
@@ -709,7 +879,7 @@ window.StudyEngine = (function(){
         html+='<div>'; runs.forEach(function(r){
           var mt=(r.missed&&r.missed.length)?'<span class="m">Missed:</span> '+r.missed.map(esc).join(", "):'<span class="run-perfect">Perfect run.</span>';
           html+='<div class="run-row"><span class="run-when">'+fmtDate(r.t)+'</span>'+
-            '<span class="run-meta">'+(r.mode==="mc"?(r.score+" / "+r.total+" correct"):(r.score+" of "+r.total+" known"))+'</span>'+
+            '<span class="run-meta">'+(isScored(r.mode)?(r.score+" / "+r.total+" correct"):(r.score+" of "+r.total+" known"))+'</span>'+
             '<div class="run-missed">'+mt+'</div></div>';
         }); html+='</div>';
       });

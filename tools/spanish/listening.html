@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spanish Listening Practice</title>
+<link rel="stylesheet" href="../../assets/study.css">
+</head>
+<body>
+  <main class="page" id="app"></main>
+  <script src="../../assets/study-engine.js"></script>
+  <script>
+    /* Spanish Listening Practice.
+       Each card:  q = the English meaning,  a = the Spanish phrase that gets spoken.
+       To change the phrases, edit the lists below (keep the  { q: "...", a: "..." }  shape). */
+    StudyEngine.mount({
+      title: "Listening Practice",
+      subtitle: "Hear a Spanish phrase, then show you understand it",
+      eyebrow: "Spanish \u00b7 Listening",
+      accent: "#d98a2b",
+      storageKey: "spanish-listening",
+      modes: ["listen", "dictate"],
+
+      sections: [
+        {
+          id: "greet",
+          name: "Greetings & Basics",
+          cards: [
+            { q: "Hi, how are you?", a: "Hola, ¿cómo estás?" },
+            { q: "Good morning, how are you? (formal)", a: "Buenos días, ¿cómo está usted?" },
+            { q: "Very well, thank you. And you?", a: "Muy bien, gracias. ¿Y tú?" },
+            { q: "My name is Ana. Nice to meet you.", a: "Me llamo Ana. Mucho gusto." },
+            { q: "What is your name?", a: "¿Cómo te llamas?" },
+            { q: "Where are you from?", a: "¿De dónde eres?" },
+            { q: "I am from Colombia.", a: "Soy de Colombia." },
+            { q: "How old are you?", a: "¿Cuántos años tienes?" },
+            { q: "I am fifteen years old.", a: "Tengo quince años." },
+            { q: "See you tomorrow.", a: "Nos vemos mañana." },
+            { q: "See you later.", a: "Hasta luego." },
+            { q: "Good evening.", a: "Buenas noches." },
+            { q: "I'm sorry, I don't understand.", a: "Lo siento, no entiendo." },
+            { q: "Can you repeat, please?", a: "¿Puedes repetir, por favor?" },
+            { q: "How do you say that in Spanish?", a: "¿Cómo se dice eso en español?" }
+          ]
+        },
+        {
+          id: "verbs",
+          name: "Everyday Verbs",
+          cards: [
+            { q: "I study Spanish every day.", a: "Yo estudio español todos los días." },
+            { q: "We eat at twelve o'clock.", a: "Nosotros comemos a las doce." },
+            { q: "She works in a store.", a: "Ella trabaja en una tienda." },
+            { q: "What do you want to drink?", a: "¿Qué quieres beber?" },
+            { q: "I prefer to have dinner early.", a: "Prefiero cenar temprano." },
+            { q: "My friends play soccer on Saturdays.", a: "Mis amigos juegan al fútbol los sábados." },
+            { q: "I can't go out tonight.", a: "No puedo salir esta noche." },
+            { q: "Do you understand the question?", a: "¿Entiendes la pregunta?" },
+            { q: "I always sleep eight hours.", a: "Siempre duermo ocho horas." },
+            { q: "They live in a big house.", a: "Ellos viven en una casa grande." },
+            { q: "I go to school in the morning.", a: "Voy a la escuela por la mañana." },
+            { q: "My brother listens to music and dances.", a: "Mi hermano escucha música y baila." },
+            { q: "I do my homework after dinner.", a: "Hago la tarea después de cenar." },
+            { q: "Can you open the window, please?", a: "¿Puedes abrir la ventana, por favor?" }
+          ]
+        },
+        {
+          id: "countries",
+          name: "Countries & Nationalities",
+          cards: [
+            { q: "My friend is from Mexico.", a: "Mi amiga es de México." },
+            { q: "He is Argentinian and she is Chilean.", a: "Él es argentino y ella es chilena." },
+            { q: "The capital of Spain is Madrid.", a: "La capital de España es Madrid." },
+            { q: "Buenos Aires is the capital of Argentina.", a: "Buenos Aires es la capital de Argentina." },
+            { q: "Peru is in South America.", a: "Perú está en América del Sur." },
+            { q: "Cuba is an island in the Caribbean.", a: "Cuba es una isla en el Caribe." },
+            { q: "My cousins are Colombian.", a: "Mis primos son colombianos." },
+            { q: "Costa Rica is in Central America.", a: "Costa Rica está en América Central." },
+            { q: "What is the capital of Venezuela?", a: "¿Cuál es la capital de Venezuela?" },
+            { q: "Lima is the capital of Peru.", a: "Lima es la capital de Perú." },
+            { q: "She is Puerto Rican.", a: "Ella es puertorriqueña." },
+            { q: "The teacher is from Ecuador.", a: "El profesor es de Ecuador." },
+            { q: "The capital of Chile is Santiago.", a: "La capital de Chile es Santiago." },
+            { q: "They are Dominican.", a: "Ellos son dominicanos." }
+          ]
+        },
+        {
+          id: "class",
+          name: "Classroom & Daily Life",
+          cards: [
+            { q: "Open your books to page ten.", a: "Abran el libro en la página diez." },
+            { q: "Listen and repeat.", a: "Escuchen y repitan." },
+            { q: "What time is it?", a: "¿Qué hora es?" },
+            { q: "It's three thirty.", a: "Son las tres y media." },
+            { q: "I have a question.", a: "Tengo una pregunta." },
+            { q: "May I go to the restroom?", a: "¿Puedo ir al baño?" },
+            { q: "I don't have a pencil.", a: "No tengo un lápiz." },
+            { q: "The homework is for tomorrow.", a: "La tarea es para mañana." },
+            { q: "What day is it today?", a: "¿Qué día es hoy?" },
+            { q: "Today is Monday.", a: "Hoy es lunes." },
+            { q: "The weather is nice today.", a: "Hace buen tiempo hoy." },
+            { q: "I need help with the homework.", a: "Necesito ayuda con la tarea." },
+            { q: "The exam is on Friday.", a: "El examen es el viernes." }
+          ]
+        }
+      ]
+    });
+  </script>
+</body>
+</html>
