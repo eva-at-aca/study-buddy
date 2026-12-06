@@ -18,18 +18,34 @@ window.StudyEngine = (function(){
   function shuffleArr(arr){ var a=arr.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
   function hasStore(){ return typeof window!=="undefined" && window.storage && typeof window.storage.get==="function"; }
 
-  var MODE_LABELS = { flash:"Flashcards", write:"Write-in", mc:"Multiple choice", listen:"Listen & choose", dictate:"Listen & type", oral:"Oral practice", conj:"Random Pronoun", conjtable:"All Pronouns", build:"Letter bank" };
+  var MODE_LABELS = { flash:"Flashcards", write:"Write-in", mc:"Multiple choice", listen:"Listen & choose", dictate:"Listen & type", dictatemodel:"Type the sample answer", oral:"Oral practice", conj:"Random Pronoun", conjtable:"All Pronouns", build:"Letter bank" };
   function isScored(m){ return m==="mc" || m==="listen"; }   // scored as "n / total correct"
   function stripAccents(t){ return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
   function normSpoken(t){ return String(t||"").toLowerCase().replace(/[\u00bf?\u00a1!.,;:"\u201c\u201d()]/g," ").replace(/\s+/g," ").trim(); }
 
-  // ---- Text-to-speech (Spanish) using the browser's built-in voices ----
+  // ---- Text-to-speech (Spanish) using the voices built into the device/browser ----
   var TTS = (function(){
     var ok = (typeof window!=="undefined") && ("speechSynthesis" in window) && (typeof SpeechSynthesisUtterance!=="undefined");
-    var voices = [], listeners = [], KEY = "study-es-voice";
+    var voices = [], listeners = [], KEY = "study-es-voice", token = 0, keep = null;
+    function lc(v){ return String(v.lang||"").replace("_","-").toLowerCase(); }
+    function nm(v){ return String(v.name||"").toLowerCase(); }
+    // Higher = more natural. Neural/"Natural", Premium/Enhanced, Siri and Google voices sound far better than basic OS voices.
+    function score(v){
+      var n=nm(v), l=lc(v), sc=0;
+      if(/natural|neural/.test(n)) sc+=60;
+      if(/premium|enhanced|siri/.test(n)) sc+=50;
+      if(/^google/.test(n)) sc+=35;
+      if(/online/.test(n)) sc+=10;
+      if(l==="es-mx") sc+=12; else if(l==="es-us"||l==="es-419") sc+=10; else if(l==="es-es") sc+=6;
+      if(/compact|espeak|festival/.test(n)) sc-=30;
+      return sc;
+    }
+    function isNatural(v){ return score(v)>=35; }
     function load(){
       if(!ok) return;
-      try{ voices = (window.speechSynthesis.getVoices()||[]).filter(function(v){ return /^es/i.test(String(v.lang).replace("_","-")); }); }catch(e){ voices=[]; }
+      var all=[]; try{ all=window.speechSynthesis.getVoices()||[]; }catch(e){}
+      voices = all.filter(function(v){ return /^es/i.test(String(v.lang).replace("_","-")); })
+                  .sort(function(x,y){ return score(y)-score(x); });
       listeners.forEach(function(f){ try{ f(); }catch(e){} });
     }
     if(ok){
@@ -40,25 +56,38 @@ window.StudyEngine = (function(){
     function save(n){ try{ window.localStorage.setItem(KEY,n); }catch(e){} }
     function pick(){
       if(!voices.length) return null;
-      var s=saved(); if(s){ for(var i=0;i<voices.length;i++){ if(voices[i].name===s) return voices[i]; } }
-      var prefs=["es-mx","es-us","es-419","es-es"];
-      for(var p=0;p<prefs.length;p++){ for(var j=0;j<voices.length;j++){ if(String(voices[j].lang).replace("_","-").toLowerCase()===prefs[p]) return voices[j]; } }
-      return voices[0];
+      var sv=saved(); if(sv){ for(var i=0;i<voices.length;i++){ if(voices[i].name===sv) return voices[i]; } }
+      return voices[0];            // best-scoring Spanish voice
+    }
+    // Long utterances stall or glitch in some browsers, so speak sentence by sentence.
+    function chunks(text){
+      var t=String(text||"").replace(/\s+/g," ").trim();
+      var parts=t.match(/[^.!?]+[.!?]*\s*/g) || [t];
+      return parts.map(function(x){ return x.trim(); }).filter(Boolean);
     }
     function speak(text, slow, onend){
       if(!ok) return false;
-      try{
-        window.speechSynthesis.cancel();
-        var u=new SpeechSynthesisUtterance(text);
-        var v=pick(); if(v){ u.voice=v; u.lang=v.lang; } else { u.lang="es-MX"; }
-        u.rate = slow ? 0.6 : 0.9;
-        if(onend) u.onend=onend;
-        window.speechSynthesis.speak(u);
-        return true;
-      }catch(e){ return false; }
+      var my=++token, synth=window.speechSynthesis, v=pick(), parts=chunks(text);
+      try{ synth.cancel(); }catch(e){}
+      function sayPart(i){
+        if(my!==token) return;
+        if(i>=parts.length){ if(onend) onend(); return; }
+        var u=new SpeechSynthesisUtterance(parts[i]);
+        if(v){ u.voice=v; u.lang=v.lang; } else { u.lang="es-MX"; }
+        u.rate = slow ? 0.7 : 1;
+        u.pitch = 1; u.volume = 1;
+        u.onend=function(){ sayPart(i+1); };
+        u.onerror=function(e){ if(e && (e.error==="interrupted" || e.error==="canceled")) return; sayPart(i+1); };
+        keep=u;                    // keep a reference so the browser doesn't drop it mid-sentence
+        try{ synth.speak(u); }catch(e){}
+      }
+      // a short pause after cancel() avoids the clipped/glitchy start some browsers produce
+      setTimeout(function(){ if(my!==token) return; try{ synth.resume(); }catch(e){} sayPart(0); }, 90);
+      return true;
     }
-    function stop(){ if(ok){ try{ window.speechSynthesis.cancel(); }catch(e){} } }
-    return { ok:ok, speak:speak, stop:stop, voices:function(){ return voices; }, current:pick, choose:save, onChange:function(f){ listeners.push(f); } };
+    function stop(){ token++; if(ok){ try{ window.speechSynthesis.cancel(); }catch(e){} } }
+    return { ok:ok, speak:speak, stop:stop, voices:function(){ return voices; }, current:pick, choose:save,
+             natural:function(v){ return isNatural(v); }, onChange:function(f){ listeners.push(f); } };
   })();
 
   var DEFAULT_PRONOUNS = ["yo","tú","él/ella","nosotros","vosotros","ellos/ellas"];
@@ -306,6 +335,7 @@ window.StudyEngine = (function(){
       if(mode==="flash") renderFlash(card);
       else if(mode==="listen") renderListen(card);
       else if(mode==="dictate") renderDictate(card);
+      else if(mode==="dictatemodel") renderDictate(card, card.model, card.modelEn);
       else if(mode==="oral") renderOral(card);
       else if(mode==="mc") renderMC(card);
       else if(mode==="conj") renderConj(card);
@@ -407,14 +437,16 @@ window.StudyEngine = (function(){
         var row=document.getElementById("voiceRow"); if(!row) return;
         var vs=TTS.voices(), note=document.getElementById("audioNote");
         if(!TTS.ok) return;
-        if(!vs.length){ row.innerHTML=""; if(note) note.innerHTML="No Spanish voice was found on this device yet, so the audio may not sound Spanish. If you can\u2019t hear it, add a Spanish voice in your device\u2019s speech settings."; return; }
-        if(note && note.textContent.indexOf("No Spanish voice")===0) note.textContent="";
-        if(vs.length<2){ row.innerHTML=""; return; }
+        if(!vs.length){ row.innerHTML=""; if(note) note.innerHTML="No Spanish voice was found on this device yet, so the audio may not sound Spanish. Try Microsoft Edge or Chrome, or add a Spanish voice in the device\u2019s speech settings."; return; }
         var cur=TTS.current(), h='<label>Voice <select id="voiceSel">';
-        vs.forEach(function(v){ h+='<option value="'+esc(v.name)+'"'+(cur&&cur.name===v.name?" selected":"")+'>'+esc(v.name)+' ('+esc(v.lang)+')</option>'; });
+        vs.forEach(function(v){ h+='<option value="'+esc(v.name)+'"'+(cur&&cur.name===v.name?" selected":"")+'>'+(TTS.natural(v)?"\u2605 ":"")+esc(v.name)+' ('+esc(v.lang)+')</option>'; });
         row.innerHTML=h+'</select></label>';
         var sel=document.getElementById("voiceSel");
         sel.onchange=function(){ TTS.choose(sel.value); TTS.speak(say,false); };
+        if(note){
+          if(!TTS.natural(cur)) note.innerHTML="Voice sounds robotic? Pick one marked \u2605 in the list if there is one. For the most natural Spanish, open this page in <strong>Microsoft Edge</strong> or <strong>Chrome</strong>; on a Mac or iPad you can also download a Premium Spanish voice under Accessibility \u2192 Spoken Content.";
+          else note.textContent="";
+        }
       }
       fillVoices(); TTS.onChange(fillVoices);
       // Try to start playing right away; browsers that block it just wait for the Play button.
@@ -447,22 +479,49 @@ window.StudyEngine = (function(){
       document.getElementById("nextBtn").onclick=function(){ pos++; renderCurrent(); };
     }
 
-    // Listen, then type the Spanish you hear (dictation)
-    function renderDictate(card){
+    // Compare what was typed with what was said, word by word (ignores case and punctuation).
+    function wordDiff(typed, target){
+      var gw=normSpoken(target).split(" ").filter(Boolean), tw=normSpoken(typed).split(" ").filter(Boolean);
+      var n=gw.length, m=tw.length, dp=[], i, j;
+      for(i=0;i<=n;i++){ dp.push([]); for(j=0;j<=m;j++) dp[i].push(0); }
+      for(i=n-1;i>=0;i--) for(j=m-1;j>=0;j--){
+        dp[i][j] = (stripAccents(gw[i])===stripAccents(tw[j])) ? dp[i+1][j+1]+1 : Math.max(dp[i+1][j], dp[i][j+1]);
+      }
+      var res=gw.map(function(w){ return { w:w, st:"miss" }; }); i=0; j=0;
+      while(i<n && j<m){
+        if(stripAccents(gw[i])===stripAccents(tw[j])){ res[i].st = (gw[i]===tw[j]) ? "ok" : "accent"; i++; j++; }
+        else if(dp[i+1][j]>=dp[i][j+1]) i++; else j++;
+      }
+      return res;
+    }
+    function diffHtml(typed, target){
+      var d=wordDiff(typed, target), got=d.filter(function(x){ return x.st!=="miss"; }).length;
+      var html='<p class="diff-line">'+d.map(function(x){ return '<span class="w-'+x.st+'">'+esc(x.w)+'</span>'; }).join(" ")+'</p>'+
+        '<p class="diff-legend"><span class="w-ok">green</span> heard right \u00b7 <span class="w-accent">orange</span> right word, check the accent \u00b7 <span class="w-miss">red</span> missed or different</p>';
+      return { html:html, got:got, total:d.length };
+    }
+
+    // Listen, then type the Spanish you hear (dictation).
+    // forceText/forceMeaning let a card dictate something other than its main phrase (e.g. the sample answer).
+    function renderDictate(card, forceText, forceMeaning){
+      var target = forceText!=null ? forceText : (card.say!=null ? card.say : card.a);
+      var meaning = forceMeaning!=null ? forceMeaning : (card.say!=null ? card.en : card.q);
+      var multi = target.length>70;
       elStudyArea.innerHTML=
-        '<p class="prompt-eyebrow">Listen, then type what you hear in Spanish</p>'+audioControls(card)+
-        '<textarea class="write-area" id="dictBox" rows="2" placeholder="Type what you hear..." autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>'+
+        '<p class="prompt-eyebrow">Listen, then type what you hear in Spanish</p>'+audioControls(card, target)+
+        '<textarea class="write-area" id="dictBox" rows="'+(multi?4:2)+'" placeholder="Type what you hear..." autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>'+
         accentRow("dictBox")+
         '<div class="action-row"><button class="btn btn-primary" id="checkBtn" type="button">Check answer</button></div>'+
         '<div id="revealArea"></div>';
-      var box=document.getElementById("dictBox"); wireAccents(elStudyArea, box); wireAudio(card);
+      var box=document.getElementById("dictBox"); wireAccents(elStudyArea, box); wireAudio(card, target);
       document.getElementById("checkBtn").onclick=function(){
         if(answered)return; answered=true; box.disabled=true; document.getElementById("checkBtn").disabled=true;
         var blank=!box.value.trim();
-        var exact=!blank && normSpoken(box.value)===normSpoken(card.a);
-        var accentOnly=!blank && !exact && stripAccents(normSpoken(box.value))===stripAccents(normSpoken(card.a));
+        var exact=!blank && normSpoken(box.value)===normSpoken(target);
+        var accentOnly=!blank && !exact && stripAccents(normSpoken(box.value))===stripAccents(normSpoken(target));
         var autoCorrect=exact||accentOnly;
-        var subLine = blank ? "Nothing was typed." : exact ? "You heard it exactly." : accentOnly ? "Right words \u2014 just check the accent marks." : "That doesn\u2019t match what was said.";
+        var df=diffHtml(box.value, target);
+        var subLine = blank ? "Nothing was typed." : exact ? "You heard it exactly." : accentOnly ? "Right words \u2014 just check the accent marks." : "You got "+df.got+" of "+df.total+" words.";
         function renderVerdict(isCorrect){
           var banner='<div class="verdict '+(isCorrect?"correct":"wrong")+'"><p class="v-line">'+(isCorrect?"Marked correct":"Marked as missed")+'</p><p class="v-sub">'+subLine+' You can change this below.</p></div>';
           var actions='<div class="verdict-actions"><p class="lead">'+(isCorrect?"Not right after all?":"Actually got it?")+'</p><div class="action-row">'+
@@ -473,7 +532,9 @@ window.StudyEngine = (function(){
           document.getElementById("acceptBtn").onclick=function(){ if(!isCorrect) missed.push(order[pos]); reviewed++; pos++; renderCurrent(); };
         }
         document.getElementById("revealArea").innerHTML=
-          '<div class="model-answer"><p class="ma-tag">What was said</p><p>'+esc(card.a)+'</p><p class="sub" style="margin:6px 0 0;">'+esc(card.q)+'</p></div><div id="verdictWrap"></div>';
+          '<div class="model-answer"><p class="ma-tag">What was said</p>'+(blank?'<p>'+esc(target)+'</p>':df.html)+
+          (blank?'':'<p class="sub" style="margin:8px 0 0;">You typed: '+esc(box.value.trim())+'</p>')+
+          '<p class="sub" style="margin:8px 0 0;">'+esc(meaning)+'</p></div><div id="verdictWrap"></div>';
         renderVerdict(autoCorrect);
       };
     }
